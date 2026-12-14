@@ -1,0 +1,11 @@
+# Documentation bootstrap only. M1 must add application CI after package.json/lockfile exist.
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: test -s README.md && test -s AGENTS.md && test -s docs/00-governance/PROJECT_CONSTITUTION.md && test -s docs/05-execution/TASK_BACKLOG.md

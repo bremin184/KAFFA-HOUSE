@@ -1,0 +1,11 @@
+# Deliberately gated; configure deploy only after hosting/secrets/migrations/smoke/rollback approval.
+name: Release
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: test -s docs/07-operations/RELEASE_PROCESS.md

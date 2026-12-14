@@ -1,0 +1,11 @@
+---
+document_id: ARC-011
+title: API Standards
+version: 0.1.0
+status: proposed
+owner: project-owner
+last_reviewed: 2026-12-14
+---
+
+# API Standards
+Next.js route handlers/server actions are transport only. Validate with Zod; return explicit DTOs, never Prisma records. ISO UTC timestamps; integer money/currency. Error shape: `{ error: { code, message, fieldErrors, correlationId } }`. Status: 400 invalid, 401 unauthenticated, 403 forbidden, 404 absent/not visible, 409 conflict, 422 business rule, 429 rate limit, 500 safe internal. Bound pagination and allowlisted filters. Mutations require auth, tenant, validation and idempotency where effects can duplicate. Never accept client-authoritative tenant, points/stamps delta, staff identity or reward status.

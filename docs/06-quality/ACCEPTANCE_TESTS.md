@@ -1,0 +1,67 @@
+---
+document_id: QA-007
+title: Acceptance Tests
+version: 0.1.0
+status: proposed
+owner: project-owner
+last_reviewed: 2026-12-14
+---
+
+# Acceptance Tests
+| ID | Scenario | Expected result |
+|---|---|---|
+| TEST-001 | Tenant A reads B menu | No B data |
+| TEST-002 | A staff mutates B customer | Rejected, no write |
+| TEST-003 | Client supplies tenant ID | Ignored/rejected |
+| TEST-004 | A analytics | A records only |
+| TEST-005 | Customer accesses other tenant account | Denied |
+| TEST-006 | Valid contact verification | Session created |
+| TEST-007 | Expired OTP | Rejected |
+| TEST-008 | OTP brute force | Rate limited |
+| TEST-009 | Revoked session | Protected access denied |
+| TEST-010 | Duplicate identity | Approved linking policy |
+| TEST-011 | Public menu | Structured menu/prices render |
+| TEST-012 | Search/filter | Accessible and tenant scoped |
+| TEST-013 | Unavailable item | Correct state |
+| TEST-014 | Owner edits menu | Public update after revalidation |
+| TEST-015 | Valid QR | Correct membership |
+| TEST-016 | Expired QR | Rejected |
+| TEST-017 | Forged/wrong-tenant QR | Rejected |
+| TEST-018 | QR replay | No duplicate effect |
+| TEST-019 | Camera denied | Manual lookup available |
+| TEST-020 | Unauthorized visit | Rejected |
+| TEST-021 | Concurrent duplicate visit | One visit/award |
+| TEST-022 | Qualifying spend | Correct versioned points |
+| TEST-023 | Rounding boundary | Deterministic |
+| TEST-024 | Stamp threshold | Correct milestone |
+| TEST-025 | Visit reversal | Compensating ledger |
+| TEST-026 | Rule change | Historical snapshot retained |
+| TEST-027 | Same idempotency key/payload | Original result |
+| TEST-028 | Same key/different payload | Conflict |
+| TEST-029 | Ledger reconciliation | Projection equals ledger sum |
+| TEST-030 | Valid referral | Pending attribution |
+| TEST-031 | Self-referral | Rejected |
+| TEST-032 | Existing customer referral | Policy applied/rejected |
+| TEST-033 | Qualified first visit | Rewards once |
+| TEST-034 | Reversed qualifying visit | Referral reversal policy |
+| TEST-035 | Eligible reward | Available issuance |
+| TEST-036 | Double redemption | One success |
+| TEST-037 | Expired reward | Rejected |
+| TEST-038 | Campaign cap | Further issue blocked |
+| TEST-039 | Repeat rate | Numerator/denominator match |
+| TEST-040 | Zero denominator | N/A |
+| TEST-041 | Reversed visits analytics | Excluded consistently |
+| TEST-042 | Demo analytics | Labelled/reconciled |
+| TEST-043 | Keyboard navigation | All links operable |
+| TEST-044 | Invalid form | Accessible errors |
+| TEST-045 | Reduced motion | Content usable |
+| TEST-046 | Responsive menu | No clipping/overflow |
+| TEST-047 | Missing image | Fallback works |
+| TEST-048 | Scanner unavailable | Manual workflow |
+| TEST-049 | QR expiry | Clear reissue path |
+| TEST-050 | Charts | Text/table alternative |
+| TEST-051 | Backup restore | Verified isolated restore |
+| TEST-052 | Production smoke | Key journeys operate |
+| TEST-053 | Direct protected route | Auth/tenant enforced |
+| TEST-054 | Asset rights audit | All published assets rights-recorded |
+| TEST-055 | Rollback | Procedure verified |
