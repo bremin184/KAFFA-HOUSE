@@ -8,14 +8,15 @@ last_reviewed: 2026-12-16
 ---
 
 # Implementation Status
-As of 2026-12-16. TASK-000 is in progress on `docs/TASK-000-bootstrap-decisions` from `develop`. Owner-approved DEC-001..013 close TASK-001..006. The docs and local bootstrap are being completed; status below records only observed evidence.
+As of 2026-12-16. TASK-000 implementation is complete on `feat/TASK-000-walking-skeleton`, based on `develop` at `43b16ac`. Owner-approved DEC-001..013 close TASK-001..006. PR #2 is open; GitHub verify, docker-build, audit, and dependency-review checks passed. Deployment is blocked pending H3 hosting target and H4 deployment secrets.
 
 | Milestone | Status | Evidence |
 |---|---|---|
-| TASK-000 | In progress | `main` and `develop` pushed to `https://github.com/bremin184/KAFFA-HOUSE`; remote branches observed. Local implementation evidence pending. H3/H4 hosting/deploy prerequisites not completed. |
-| M0 | Closed for TASK-000 defaults | DEC-001..013 owner-approved in `DECISION_LOG.md`; traceability update in progress |
-| M1–M8 | Not started | No prior application implementation evidence |
+| TASK-000 | Implementation complete; PR #2 checks passed | Remote `https://github.com/bremin184/KAFFA-HOUSE`; PR https://github.com/bremin184/KAFFA-HOUSE/pull/2. Local format, lint, typecheck, 4 unit tests, PostgreSQL integration, production build, and E2E passed. GitHub verify, docker-build (runner and migrator), audit, dependency-review passed. Local Docker Engine stopped during image setup, so local image execution was not verified. H3/H4 not completed. |
+| M0 | Closed | DEC-001..013 owner-approved in `DECISION_LOG.md`; TASK-001..006 closed |
+| M1 | Foundation slice delivered | TASK-000 supplies the initial app/config/scripts/CI walking skeleton. TASK-008, remaining TASK-007 refinements, TASK-010 remain open. |
+| M2–M8 | Not started | No feature implementation evidence |
 
-Effort: record actual elapsed hours for TASK-000 at completion; no estimate is reported as time spent.
+Effort: TASK-000 work spans approximately 2 hours of active execution in this session; this is a rounded estimate.
 
-No GitHub remote, branch protection, CI result, provider integration, production URL or deployment is asserted. Update only with verifiable evidence.
+GitHub vulnerability alerts and the dependency graph are enabled. H5 branch protection is not enabled (GitHub returned “Branch not protected”). Provider integration, production URL and deployment are not verified. Do not promote or tag until deployment prerequisites are complete.

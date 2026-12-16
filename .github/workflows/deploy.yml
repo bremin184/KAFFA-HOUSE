@@ -1,0 +1,54 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "image_tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/kaffa-house:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/kaffa-house:latest
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrator
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/kaffa-house-migrator:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/kaffa-house-migrator:latest
+  deploy:
+    needs: image
+    if: ${{ vars.DEPLOY_TARGET != '' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Block until deployment adapter is implemented
+        env:
+          DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
+        run: |
+          echo "DEPLOY_TARGET=$DEPLOY_TARGET is configured, but no deployment adapter exists yet. Do not report this workflow as a deployment." >&2
+          exit 1

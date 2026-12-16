@@ -1,11 +1,62 @@
-# Documentation bootstrap only. M1 must add application CI after package.json/lockfile exist.
 name: CI
-on: [push, pull_request]
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  documentation:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: kaffa
+          POSTGRES_PASSWORD: kaffa_test
+          POSTGRES_DB: kaffa_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd="pg_isready -U kaffa -d kaffa_test"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      DATABASE_URL: postgresql://kaffa:kaffa_test@localhost:5433/kaffa_test
+      DIRECT_URL: postgresql://kaffa:kaffa_test@localhost:5433/kaffa_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx prisma migrate deploy
+      - run: npm run test:integration
+      - run: npm run build
+  docker-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: test -s README.md && test -s AGENTS.md && test -s docs/00-governance/PROJECT_CONSTITUTION.md && test -s docs/05-execution/TASK_BACKLOG.md
+      - run: docker build --target runner -t kaffa-house:ci .
+      - run: docker build --target migrator -t kaffa-house-migrator:ci .
+  e2e:
+    if: github.base_ref == 'main'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
