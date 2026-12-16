@@ -14,9 +14,11 @@ As of 2026-12-16. TASK-000 implementation is complete and merged to `develop` as
 |---|---|---|
 | TASK-000 | Complete; merged to develop | Remote `https://github.com/bremin184/KAFFA-HOUSE`; PR https://github.com/bremin184/KAFFA-HOUSE/pull/2 merged at `a6a9309cf952d750e832d084d7afd7f833ba492f`. Local format, lint, typecheck, 4 unit tests, PostgreSQL integration, production build, and E2E passed. GitHub verify, docker-build (runner and migrator), audit, dependency-review passed. Local Docker Engine stopped during image setup, so local image execution was not verified. H3/H4 not completed. |
 | TASK-009 | Complete; merged to develop | PR #4 merged at `dd2be4c7879a64ac5da31c24e453efd9acc1d942`. GitHub verify, docker-build, audit and dependency-review passed. Local test reset, Prisma validation/generation, and empty-schema migration deploy/status passed. No product tables or migration SQL added. Local full verify was blocked by an incomplete npm install; clean GitHub verify passed. |
+| TASK-012 | Implementation complete; PR pending | Added only tenant/domain persistence and the fictional demo tenant seed. Local fresh-test-DB migration deploy/dev drift, migration status, seed, 29 unit tests, 3 integration tests, full `npm run verify`, and Playwright health smoke passed. CI evidence and merge SHA will be recorded after PR completion. |
 | M0 | Closed | DEC-001..013 owner-approved in `DECISION_LOG.md`; TASK-001..006 closed |
 | M1 | Foundation slice delivered | TASK-000 supplies the initial app/config/scripts/CI walking skeleton. TASK-008, remaining TASK-007 refinements, TASK-010 remain open. |
-| M2–M8 | Not started | TASK-012 is the next authorized implementation task |
+| M2 | In progress | TASK-012 implementation complete; TASK-013 is next after merge |
+| M3–M8 | Not started | Follow the task backlog dependencies |
 
 Effort: TASK-000 work spans approximately 2 hours of active execution in this session; this is a rounded estimate.
 

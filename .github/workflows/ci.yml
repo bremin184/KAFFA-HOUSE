@@ -36,12 +36,13 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
-      - run: npm run typecheck
       - run: npm run db:validate
       - run: npm run db:generate
+      - run: npm run typecheck
       - run: npm test
       - run: npm run db:migrate:deploy
       - run: npm run db:migrate:status
+      - run: npm run db:seed
       - run: npm run test:integration
       - run: npm run build
   docker-build:

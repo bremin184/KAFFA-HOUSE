@@ -27,7 +27,7 @@
     "db:test:up": "docker compose --file compose.yaml --project-name kaffa_house up --detach db_test",
     "db:test:reset": "tsx scripts/db-test-reset.ts",
     "db:seed": "prisma db seed",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run db:validate && npm run db:generate && npm test && npm run test:integration && npm run build",
+    "verify": "npm run format:check && npm run lint && npm run db:validate && npm run db:generate && npm run typecheck && npm test && npm run test:integration && npm run build",
     "docker:build": "docker build --target runner -t kaffa-house:local ."
   },
   "dependencies": {
