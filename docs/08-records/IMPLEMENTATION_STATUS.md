@@ -19,4 +19,4 @@ As of 2026-12-16. TASK-000 implementation is complete locally on `feat/TASK-000-
 
 Effort: TASK-000 work spans approximately 2 hours of active execution in this session; this is a rounded estimate.
 
-GitHub Actions results, branch protection, provider integration, production URL and deployment are not yet verified. Do not promote or tag until deployment prerequisites are complete.
+GitHub Actions results are pending after the first checks. GitHub vulnerability alerts and the dependency graph are now enabled, so the dependency-review check can run on the next PR update. H5 branch protection is not enabled/verified. Provider integration, production URL and deployment are not verified. Do not promote or tag until deployment prerequisites are complete.
