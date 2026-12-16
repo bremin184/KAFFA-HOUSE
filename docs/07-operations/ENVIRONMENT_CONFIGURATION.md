@@ -2,10 +2,10 @@
 document_id: OPS-004
 title: Environment Configuration
 version: 0.1.0
-status: proposed
+status: approved
 owner: project-owner
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 ---
 
 # Environment Configuration
-Use `.env.example` with names/placeholders only. Expected categories: NODE_ENV, DATABASE_URL, optional DIRECT_URL, auth provider keys, OTP/SMS credentials, storage credentials/bucket, app base URL/allowed hosts, session secrets, rate-limit backend, error monitoring DSN and demo mode/seed controls. Exact names after provider selection. Validate at startup; production fails fast on missing secrets. Demo bypass impossible in production. Separate preview/prod secrets.
+Use `.env.example` with names/placeholders only: `NODE_ENV`, `APP_BASE_URL`, `DEMO_MODE`, `DEMO_HOSTS`, `DATABASE_URL`, `DIRECT_URL`, `SESSION_SECRET`, `QR_SIGNING_KEY_CURRENT`, `QR_SIGNING_KEY_PREVIOUS`, `OTP_PROVIDER`, `AT_USERNAME`, `AT_API_KEY`, `STORAGE_DRIVER`, `UPLOAD_DIR`, `LOG_LEVEL`. Validate with Zod at startup. Production fails fast on missing secrets. `DEMO_MODE=true` requires `DEMO_HOSTS`; demo customer email/password login is impossible when `DEMO_MODE=false`. Keep preview and production secrets separate. No production `.env` file is committed.

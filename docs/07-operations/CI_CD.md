@@ -2,10 +2,10 @@
 document_id: OPS-003
 title: CI/CD
 version: 0.1.0
-status: proposed
+status: approved
 owner: project-owner
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 ---
 
 # CI/CD
-After M1, PR pipeline: checkout, `npm ci`, format, lint, typecheck, unit, integration against isolated PostgreSQL, production build, Playwright critical E2E, dependency/security checks. Dev/test/preview/prod use separate databases and credentials. Preview on PR; production via protected release. Migrations are reviewed and compatibility-aware. Post-deploy smoke tests. Rollback app only when schema-compatible; DB restore is separate incident procedure. Current workflow is documentation bootstrap only, not app CI.
+CI runs for PRs to `develop` and `main`, and pushes to `develop`. `verify` uses Node from `.nvmrc`, `npm ci`, format check, lint, typecheck, unit tests, Prisma migrations, PostgreSQL integration tests and production build. `docker-build` builds runner and migrator images. `e2e` runs on PRs targeting `main`. Security workflow runs `npm audit --audit-level=high` and dependency review on PRs when supported. Dev/test/preview/prod use separate databases and credentials. Migrations are reviewed and compatibility-aware; deploy smoke tests must fail the workflow when unhealthy. Roll back the app only when schema-compatible; DB restore is a separate incident procedure. Deploy on pushes to `main` using GHCR images built from the commit SHA, then target-specific deploy and health check. Secrets stay in GitHub/environment settings or on the host, never in Git.
