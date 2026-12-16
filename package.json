@@ -1,0 +1,56 @@
+{
+  "name": "kaffa-house",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "dev": "next dev --webpack --hostname 0.0.0.0",
+    "build": "prisma generate && next build --webpack",
+    "start": "node .next/standalone/server.js",
+    "format": "prettier --write \"src/**/*\" \"tests/**/*\" \"prisma/**/*.ts\" \".github/workflows/*.yml\" package.json tsconfig.json next.config.ts eslint.config.mjs postcss.config.mjs \"*config.ts\"",
+    "format:check": "prettier --check \"src/**/*\" \"tests/**/*\" \"prisma/**/*.ts\" \".github/workflows/*.yml\" package.json tsconfig.json next.config.ts eslint.config.mjs postcss.config.mjs \"*config.ts\"",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test",
+    "db:up": "docker compose up -d db db_test",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:integration && npm run build",
+    "docker:build": "docker build --target runner -t kaffa-house:local ."
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "next": "^16.5.2",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.2",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1"
+  }
+}

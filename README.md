@@ -2,10 +2,25 @@
 
 **White-label, multi-tenant café customer experience and loyalty SaaS**  
 **Demonstration tenant:** Kaffa House (fictional coastal coffee house; name clearance pending)  
-**Baseline:** documentation-only; proposed for owner review  
-**Date:** 2026-12-14
+**Baseline:** TASK-000 walking skeleton in progress
+**Date:** 2026-12-16
 
-This package defines a reusable commercial product, not merely a café website. It contains product requirements, architecture, design system, domain contracts, execution governance, tasks, tests and operations. It does not contain an implemented app and makes no claims of completed tests, GitHub CI or deployment.
+This repository defines a reusable commercial product, not merely a café website. It contains product requirements, architecture, design system, domain contracts, execution governance, tasks, tests and operations. The TASK-000 slice adds a minimal Next.js app and `/api/health` walking skeleton; no customer, staff or business product features are implemented yet.
+
+## Local development
+
+Use Node.js 22 (see `.nvmrc`) and Docker Compose v2.
+
+```powershell
+npm ci
+Copy-Item .env.example .env
+npm run db:up
+npm run dev
+```
+
+The application runs at `http://localhost:3000`; the health route is `http://localhost:3000/api/health`. `docker compose --profile app up --build` runs the containerized app with the local development database. The environment example contains placeholders only; replace them with locally generated secrets when a feature needs them. Never use these local values in production.
+
+Run `npm run verify` for formatting, lint, types, unit/integration tests and a production build. Integration tests require the isolated `db_test` service from `npm run db:up`. Run the browser smoke test with `npm run test:e2e`.
 
 ## Read in order
 1. `AGENTS.md`
@@ -30,4 +45,4 @@ One fictional café; white-label tenant-ready SaaS; three connected experiences 
 The supplied foundational café product brief is the product authority. The MAREÉ ZIP was inspected for documentation structure, governance, agent instructions, task execution, Git workflow and quality gates only. MAREÉ-specific resort, 3D, scene, booking and technology requirements were excluded. See `docs/DOCUMENTATION_VALIDATION_REPORT.md`.
 
 ## Status
-M0 documentation baseline is proposed for owner review. No application code is included. M1 implementation must not begin until M0 is approved and blocking decisions are resolved or explicitly deferred.
+The owner-approved TASK-000 decision register closes TASK-001..006 and authorizes the walking skeleton. Application CI and the container image are being verified. Hosting target H3 and deploy secrets H4 are not configured, so production deployment remains blocked. No successful deploy or production URL is asserted.
