@@ -27,7 +27,14 @@ export function normalizeHostname(value: string): string {
     throw new Error("Invalid hostname");
   }
 
-  if (!hostname || hostname.length > 253) {
+  const labels = hostname.split(".");
+  const validDnsName = labels.every(
+    (label) =>
+      label.length >= 1 &&
+      label.length <= 63 &&
+      /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label),
+  );
+  if (!hostname || hostname.length > 253 || !validDnsName) {
     throw new Error("Invalid hostname");
   }
   return hostname;
@@ -37,7 +44,12 @@ export function normalizeHostname(value: string): string {
 export async function resolveTenantDomain(
   host: string,
   lookup: TenantDomainLookup,
-): Promise<{ status: 200; tenantId: string } | { status: 404 }> {
-  const match = await lookup(normalizeHostname(host));
-  return match ? { status: 200, tenantId: match.tenantId } : { status: 404 };
+): Promise<
+  { status: 200; tenantId: string; hostname: string } | { status: 404 }
+> {
+  const hostname = normalizeHostname(host);
+  const match = await lookup(hostname);
+  return match
+    ? { status: 200, tenantId: match.tenantId, hostname }
+    : { status: 404 };
 }

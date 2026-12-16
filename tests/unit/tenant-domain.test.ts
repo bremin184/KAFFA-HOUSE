@@ -19,6 +19,7 @@ describe("tenant domain lookup contract", () => {
     ).resolves.toEqual({
       status: 200,
       tenantId: "tenant-1",
+      hostname: "kaffa.localhost",
     });
     await expect(
       resolveTenantDomain("unknown.localhost", lookup),

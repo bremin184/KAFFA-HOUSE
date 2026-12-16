@@ -1,3 +1,4 @@
+import "server-only";
 import { getPrismaClient } from "@/shared/database/prisma";
 import { normalizeHostname } from "./tenant-domain";
 
