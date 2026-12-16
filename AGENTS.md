@@ -13,6 +13,9 @@ Work only on a `Ready` task or explicit assignment. Preserve three experiences: 
 ## Ambiguity
 A=blocking security/data/major architecture/irreversible/conflicting decision: stop affected work and request decision. B=material but reversible: recommend with trade-offs. C=low-risk conventional detail: decide and record if useful. D=creative within brand: use judgement without changing identity. Block only dependent work.
 
+## Owner-approved bootstrap defaults
+For TASK-000, proceed on decisions DEC-001..013 in the owner-approved register dated 2026-12-16. These decisions close TASK-001..006 and supersede conflicting proposed values in project docs. Do not stop to re-ask those decisions. Continue local work when a remote, authentication or human-only prerequisite is unavailable; report push, PR, CI, protection and deployment evidence as blocked/not verified until observed. No real customer PII before the DEC-013 privacy review.
+
 ## Task workflow
 Select highest-priority Ready task with dependencies complete; inspect repo; create one task branch from active milestone branch; implement bounded increment; test; inspect full diff; update docs; commit Conventional Commit; push verified work; PR to milestone; satisfy CI/review; update backlog/status.
 

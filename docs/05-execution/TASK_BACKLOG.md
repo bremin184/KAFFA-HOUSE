@@ -2,56 +2,56 @@
 document_id: EXE-004
 title: Task Backlog
 version: 0.1.0
-status: proposed
+status: approved
 owner: project-owner
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-16
 ---
 
 # Executable Task Backlog
-All tasks are Proposed/Planned at package creation. No task is Ready until M0 review and dependencies are satisfied. Each task must have objective, scope/exclusions, requirement IDs, dependencies, domains/files, data/API impact, tests, security, acceptance and exact verification commands.
+TASK-001..006 are closed by the owner-approved DEC-001..013 register dated 2026-12-16. TASK-000 performs the first foundation slice. Statuses below reflect this authorization. Each Ready task must have objective, scope/exclusions, requirement IDs, dependencies, domains/files, data/API impact, tests, security, acceptance and exact verification commands.
 
 ## M0
-- **TASK-001 P0 Proposed:** Owner review product scope, actors, three experiences and exclusions. Refs BR-001..005, FR-001..020. Exit: explicit confirmation.
-- **TASK-002 P0 Proposed:** Resolve identity/OTP, global-vs-tenant identity, contact recovery, consent, retention/deletion. Refs AMB-001/002/006, SEC. Exit: approved decisions and provider comparison.
-- **TASK-003 P0 Proposed:** Approve tenant/domain model, shared DB strategy, constraints/RLS evaluation. Refs AMB-003, SEC-001. Exit: threat model and tests approved.
-- **TASK-004 P0 Proposed:** Approve visit frequency, points rounding/caps/expiry/reversal/stacking, tiers and referral rules. Refs AMB-004/010. Exit: versioned policy.
-- **TASK-005 P0 Proposed:** Approve QR TTL, signing, replay, rotation, manual fallback and offline. Refs AMB-005/008. Exit: security-reviewed flow.
-- **TASK-006 P0 Proposed:** Cross-document traceability/consistency and M0 validation. Depends 001–005. Exit: owner approves M0.
+- **TASK-001 P0 Closed:** Scope/actors/exclusions accepted by TASK-000 owner-approved register. Refs BR-001..005, FR-001..020.
+- **TASK-002 P0 Closed:** Identity, OTP, tenant identity, consent, retention and deletion decisions recorded in DEC-001/002/007/013.
+- **TASK-003 P0 Closed:** Tenant/domain/shared DB/composite FK decisions recorded in DEC-003 and ADR-011; RLS evaluation deferred.
+- **TASK-004 P0 Closed:** Visit, points, stamps, tiers and business-day policy recorded in DEC-004/005.
+- **TASK-005 P0 Closed:** QR signing/replay/rotation/manual fallback/offline policy recorded in DEC-006.
+- **TASK-006 P0 Closed:** TASK-000 traceability and decision register supersede M0 review gate; remaining traceability repair is TASK-000 step 4.
 
 ## M1 Foundation
-- **TASK-007 P1 Planned:** Next.js/TS bootstrap, scripts, env, lockfile. Refs NFR-006/ARC-001. Depends M0. Verify clean install/dev/lint/typecheck/build.
-- **TASK-008 P1 Planned:** Tokens, Tailwind mapping, typography and accessible primitives. Refs UX/DSN-003. Depends 007.
-- **TASK-009 P1 Planned:** PostgreSQL/Prisma migrations and test DB. Refs DATA/ARC-005. Depends 007 and M0 schema decisions.
-- **TASK-010 P1 Planned:** Structured logs, correlation, safe errors and health. Refs NFR-004/007. Depends 007.
-- **TASK-011 P0 Planned:** Vitest/Playwright/scripts/GitHub Actions. Refs QA docs. Depends 007.
+- **TASK-007 P1 Partly absorbed by TASK-000:** Bootstrap Next.js/TypeScript/Tailwind, Node 22, scripts, env, lockfile and health route. Refs NFR-006/ARC-001. Remaining scope is M1 refinements. Files: package/config/src/app/api/health. Tests: format, lint, typecheck, unit, build. Commands: `npm run verify`; `npm run test:integration`; `npm run test:e2e`.
+- **TASK-008 P1 Planned:** Tokens, Tailwind mapping, typography and accessible primitives. Refs UX-001..007 and `docs/02-design/DESIGN_SYSTEM.md`, `COMPONENT_GUIDELINES.md`. Depends 007. Files: `src/app/globals.css`, Tailwind config, `src/shared/ui/`. Tests: unit/a11y/visual checks. Commands: `npm run lint`; `npm run test:e2e`.
+- **TASK-009 P1 Ready:** PostgreSQL/Prisma migrations and isolated test DB. Refs `SPEC-002` and ARC-002. Depends on TASK-007 base bootstrap and approved DEC-002/008/011. Files: `prisma/`, `compose.yaml`, DB scripts. Tests: migration deploy, schema validation, DB integration. Commands: `npm run db:up`; `npm run db:migrate`; `npm run test:integration`.
+- **TASK-010 P1 Planned:** Structured logs, correlation, safe errors and health. Refs NFR-004/007. Depends 007. Files: `src/shared/logging/`, `src/app/api/health/`. Tests: unit and HTTP smoke. Commands: `npm test`; `npm run build`; `curl http://localhost:3000/api/health`.
+- **TASK-011 P0 Partly absorbed by TASK-000:** Vitest/Playwright/scripts/GitHub Actions. Refs `docs/06-quality/TESTING_STRATEGY.md`, `QUALITY_GATES.md`. Depends 007. Remaining scope: required CI checks and E2E coverage. Files: `tests/`, `.github/workflows/`. Tests: unit, integration, E2E, workflow builds. Commands: `npm run verify`; `npm run test:e2e`; `docker build --target runner -t kaffa-house:ci .`.
 
 ## M2 Tenant and identity
-- **TASK-012 P0 Planned:** Tenant/domain persistence and seeded demo tenant. Refs FR-017/DATA. Depends 009, 003.
-- **TASK-013 P0 Planned:** Trusted tenant context, scoped repositories, composite constraints. Refs SEC-001/FR-017. Depends 012. Exit: cross-tenant tests.
-- **TASK-014 P0 Planned:** Approved identity provider, verification and secure sessions. Refs FR-004/SEC. Depends 002, 013.
-- **TASK-015 P1 Planned:** Customer profile, membership, consent and account settings. Refs FR-005. Depends 014.
-- **TASK-016 P0 Planned:** Owner/Manager/Staff RBAC and invitations/seed. Refs FR-014. Depends 013/014.
+- **TASK-012 P0 Planned (next after TASK-010):** Persist tenants/domains and seed the fictional demo tenant. Refs FR-017, `SPEC-002`, `SPEC-005`, DEC-003/011. Depends 009 and closed TASK-003. Files: `prisma/`, `src/modules/tenancy/`, seed code. Data/API: tenant and domain tables, no public tenant enumeration. Tests: tenant/domain integration and unknown-host 404. Commands: `npm run db:migrate`; `npm run test:integration`; `npm run verify`.
+- **TASK-013 P0 Planned:** Resolve trusted tenant context and enforce tenant-scoped repositories/composite constraints. Refs NFR-005/FR-017/ARC-002/ARC-008. Depends 012. Files: `src/modules/tenancy/`, shared request context, Prisma repositories. Data/API: scope all tenant-owned reads/writes. Security: adversarial cross-tenant denial. Tests: TEST-001..005. Commands: `npm run test:integration`; `npm run verify`.
+- **TASK-014 P0 Planned:** Implement DEC-001 identity verification and secure staff sessions. Refs FR-004/NFR-005/`SPEC-004`/ARC-008. Depends 002 and 013. Files: `src/modules/identity/`, `src/ports/OtpProvider.ts`, auth routes, Prisma schema. Data/API: identities, OTP challenges and DB sessions. Security: argon2id; no demo bypass when false. Tests: TEST-006..010. Commands: `npm run test:integration`; `npm run verify`.
+- **TASK-015 P1 Planned:** Tenant-scoped customer profile, membership, consent and settings. Refs FR-005/FR-017/NFR-011/`SPEC-002`/`SPEC-004`. Depends 014. Files: `src/modules/identity/`, `src/modules/tenancy/`, customer routes. Data/API: tenant-scoped profile/consent. Security: authorization and anonymisation contract. Tests: TEST-005/053. Commands: `npm run test:integration`; `npm run verify`.
+- **TASK-016 P0 Planned:** Owner/Manager/Staff RBAC, invitation and demo seed flows. Refs FR-014/NFR-005/`SPEC-012`/ARC-008. Depends 013/014. Files: `src/modules/identity/`, `src/modules/audit/`, staff/business routes. Data/API: tenant-scoped roles and invitations. Security: deny by default, audit role changes. Tests: TEST-002/020/053. Commands: `npm run test:integration`; `npm run verify`.
 
 ## M3 Public experience
 - **TASK-017 P1 Planned:** Café profile, hours, contact, story and gallery data. Refs FR-002. Depends 012/013.
-- **TASK-018 P1 Planned:** Structured menu domain, categories/items/options/prices/search/filter. Refs FR-003/SPEC-006. Depends 017.
-- **TASK-019 P1 Planned:** Homepage, story, experience, rewards intro, gallery and visit-us pages. Refs UX/DSN. Depends 008/017.
-- **TASK-020 P1 Planned:** WhatsApp click-to-chat and contact. Refs FR-016/SPEC-016. Depends 017.
+- **TASK-018 P1 Planned:** Structured menu domain, categories/items/options/prices/search/filter. Refs FR-003/`SPEC-006`. Depends 017.
+- **TASK-019 P1 Planned:** Homepage, story, experience, rewards intro, gallery and visit-us pages. Refs UX-001/002/006, design docs `VISUAL_DIRECTION.md` and `DESIGN_SYSTEM.md`. Depends 008/017.
+- **TASK-020 P1 Planned:** WhatsApp click-to-chat and contact. Refs FR-016/`SPEC-016`. Depends 017.
 
 ## M4 Customer
 - **TASK-021 P1 Planned:** Customer shell/dashboard/overview. Refs FR-006/UX-003. Depends 015.
 - **TASK-022 P1 Planned:** Loyalty/visit history, rewards, offers and profile views. Refs FR-006/011. Depends 021 and M5 contracts.
-- **TASK-023 P1 Planned:** Short-lived QR credential interface. Refs FR-007/SPEC-008. Depends 005/014/015.
+- **TASK-023 P1 Planned:** Short-lived QR credential interface. Refs FR-007/`SPEC-008`. Depends 005/014/015.
 - **TASK-024 P1 Planned:** Referral code/link and status UI. Refs FR-010. Depends referral contract.
 
 ## M5 Loyalty engine
-- **TASK-025 P0 Planned:** Versioned programme/rules. Refs FR-009/SPEC-007. Depends 004/015.
-- **TASK-026 P0 Planned:** Append-only points/stamps ledger, projection/reconciliation/reversals. Refs DATA/SPEC-007. Depends 025.
-- **TASK-027 P0 Planned:** Atomic visit/spend/stamp/points/idempotency. Refs FR-007..009/SPEC-008. Depends 005/013/016/026.
+- **TASK-025 P0 Planned:** Versioned programme/rules. Refs FR-009/`SPEC-007`. Depends 004/015.
+- **TASK-026 P0 Planned:** Append-only points/stamps ledger, projection/reconciliation/reversals. Refs NFR-004/009/`SPEC-002`/`SPEC-007`. Depends 025.
+- **TASK-027 P0 Planned:** Atomic visit/spend/stamp/points/idempotency. Refs FR-007..009/`SPEC-008`. Depends 005/013/016/026.
 - **TASK-028 P1 Planned:** Milestones and membership tiers. Refs FR-011. Depends 027.
-- **TASK-029 P1 Planned:** Referral attribution, abuse controls and qualification. Refs FR-010/SPEC-009. Depends 015/027.
-- **TASK-030 P0 Planned:** Reward issuance, redemption, expiry and cancellation. Refs FR-011/SPEC-010. Depends 026–029.
-- **TASK-031 P2 Planned:** Campaign lifecycle, surprise rewards and controlled issuance. Refs FR-012/SPEC-011. Depends 025/030.
+- **TASK-029 P1 Planned:** Referral attribution, abuse controls and qualification. Refs FR-010/`SPEC-009`. Depends 015/027.
+- **TASK-030 P0 Planned:** Reward issuance, redemption, expiry and cancellation. Refs FR-011/`SPEC-010`. Depends 026–029.
+- **TASK-031 P2 Planned:** Campaign lifecycle, surprise rewards and controlled issuance. Refs FR-012/`SPEC-011`. Depends 025/030.
 
 ## M6 Business operations
 - **TASK-032 P1 Planned:** Staff QR scanner, camera states and manual lookup. Refs FR-007/008. Depends 023/016.
@@ -59,12 +59,12 @@ All tasks are Proposed/Planned at package creation. No task is Ready until M0 re
 - **TASK-034 P1 Planned:** Owner/manager dashboard and customer management. Refs FR-014/015. Depends 015/016.
 - **TASK-035 P1 Planned:** Business menu, loyalty and reward administration. Refs FR-013/012. Depends 018/025/030.
 - **TASK-036 P2 Planned:** Campaign/referral/staff management. Refs FR-010/012/014. Depends 029/031/016.
-- **TASK-037 P1 Planned:** Analytics metrics/dashboard. Refs FR-015/SPEC-013. Depends 027/030/029/031.
+- **TASK-037 P1 Planned:** Analytics metrics/dashboard. Refs FR-015/`SPEC-013`. Depends 027/030/029/031.
 
 ## M7 Hardening
-- **TASK-038 P0 Planned:** Security/tenant isolation review. Refs SEC. Depends M2–M6. Exit: no unresolved critical/high findings.
+- **TASK-038 P0 Planned:** Security/tenant isolation review. Refs NFR-005/FR-017/ARC-008. Depends M2–M6. Exit: no unresolved critical/high findings.
 - **TASK-039 P1 Planned:** Accessibility, responsive and performance audit. Refs NFR-001..003. Depends M3–M6.
-- **TASK-040 P1 Planned:** Backup, monitoring and restore drill. Refs NFR-004/007. Depends provider decision.
+- **TASK-040 P1 Planned:** Backup, monitoring and restore drill. Refs NFR-004/007/009 and `docs/07-operations/BACKUP_AND_RECOVERY.md`. Depends provider decision.
 
 ## M8 Release
 - **TASK-041 P1 Planned:** Deterministic demo data/accounts/reset. Refs FR-019. Depends M2–M6.
