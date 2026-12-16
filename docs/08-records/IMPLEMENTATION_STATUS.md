@@ -8,11 +8,11 @@ last_reviewed: 2026-12-16
 ---
 
 # Implementation Status
-As of 2026-12-16. TASK-000 implementation is complete on `feat/TASK-000-walking-skeleton`, based on `develop` at `43b16ac`. Owner-approved DEC-001..013 close TASK-001..006. PR #2 is open; GitHub verify, docker-build, audit, and dependency-review checks passed. Deployment is blocked pending H3 hosting target and H4 deployment secrets.
+As of 2026-12-16. TASK-000 implementation is complete and merged to `develop` as `a6a9309` from `feat/TASK-000-walking-skeleton` (PR #2). Owner-approved DEC-001..013 close TASK-001..006. GitHub verify, docker-build, audit, and dependency-review checks passed. Deployment is blocked pending H3 hosting target and H4 deployment secrets.
 
 | Milestone | Status | Evidence |
 |---|---|---|
-| TASK-000 | Implementation complete; PR #2 checks passed | Remote `https://github.com/bremin184/KAFFA-HOUSE`; PR https://github.com/bremin184/KAFFA-HOUSE/pull/2. Local format, lint, typecheck, 4 unit tests, PostgreSQL integration, production build, and E2E passed. GitHub verify, docker-build (runner and migrator), audit, dependency-review passed. Local Docker Engine stopped during image setup, so local image execution was not verified. H3/H4 not completed. |
+| TASK-000 | Complete; merged to develop | Remote `https://github.com/bremin184/KAFFA-HOUSE`; PR https://github.com/bremin184/KAFFA-HOUSE/pull/2 merged at `a6a9309cf952d750e832d084d7afd7f833ba492f`. Local format, lint, typecheck, 4 unit tests, PostgreSQL integration, production build, and E2E passed. GitHub verify, docker-build (runner and migrator), audit, dependency-review passed. Local Docker Engine stopped during image setup, so local image execution was not verified. H3/H4 not completed. |
 | M0 | Closed | DEC-001..013 owner-approved in `DECISION_LOG.md`; TASK-001..006 closed |
 | M1 | Foundation slice delivered | TASK-000 supplies the initial app/config/scripts/CI walking skeleton. TASK-008, remaining TASK-007 refinements, TASK-010 remain open. |
 | M2–M8 | Not started | No feature implementation evidence |
