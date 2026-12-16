@@ -20,7 +20,7 @@ npm run dev
 
 The application runs at `http://localhost:3000`; the health route is `http://localhost:3000/api/health`. `docker compose --profile app up --build` runs the containerized app with the local development database. The environment example contains placeholders only; replace them with locally generated secrets when a feature needs them. Never use these local values in production.
 
-Run `npm run verify` for formatting, lint, types, unit/integration tests and a production build. Integration tests require the isolated `db_test` service from `npm run db:up`. Run the browser smoke test with `npm run test:e2e`.
+Run `npm run verify` for formatting, lint, types, Prisma validation/client generation, unit/integration tests and a production build. Integration tests require the isolated `db_test` service from `npm run db:test:up`; `npm run db:test:reset` recreates only that ephemeral service. Never use the test reset against the persistent development database. Use `npm run db:migrate:dev -- --name <migration_name>` only in development, and `npm run db:migrate:deploy` to apply committed migrations. Run the browser smoke test with `npm run test:e2e`.
 
 ## Read in order
 1. `AGENTS.md`

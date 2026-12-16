@@ -7,6 +7,7 @@ export default defineConfig({
     path: "prisma/migrations",
     seed: "tsx prisma/seed.ts",
   },
+  // Prisma CLI operations use a direct connection; runtime clients use DATABASE_URL.
   datasource: {
     url: env("DIRECT_URL"),
   },

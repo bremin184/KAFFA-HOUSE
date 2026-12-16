@@ -1,18 +1,18 @@
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { parseTestDatabaseUrl } from "../../src/shared/database/test-database-target";
 
-const connectionString = process.env.DATABASE_URL;
-const client = new Client({ connectionString });
+let client: Client;
 
 describe("test PostgreSQL connection", () => {
   beforeAll(async () => {
-    if (!connectionString)
-      throw new Error("DATABASE_URL must point to the isolated test database");
+    const connectionString = parseTestDatabaseUrl(process.env.DATABASE_URL);
+    client = new Client({ connectionString: connectionString.toString() });
     await client.connect();
   });
 
   afterAll(async () => {
-    await client.end();
+    if (client) await client.end();
   });
 
   it("executes a query against the configured database", async () => {
