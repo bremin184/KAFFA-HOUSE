@@ -11,6 +11,7 @@ export function GET(request: NextRequest) {
   return withCustomer(
     request,
     false,
+    "customer.account.read_self",
     async (session, tenant) =>
       (await getCustomerAccount(session, tenant)).settings,
   );
@@ -28,7 +29,10 @@ export async function PATCH(request: NextRequest) {
     marketing.SMS = parsed.data.marketing.sms;
   if (parsed.data.marketing.whatsapp !== undefined)
     marketing.WHATSAPP = parsed.data.marketing.whatsapp;
-  return withCustomer(request, true, (session, tenant) =>
-    updateMarketingPreferences(session, tenant, marketing),
+  return withCustomer(
+    request,
+    true,
+    "customer.consent.update_self",
+    (session, tenant) => updateMarketingPreferences(session, tenant, marketing),
   );
 }

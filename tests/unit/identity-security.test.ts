@@ -66,28 +66,28 @@ describe("identity security primitives", () => {
     expect(
       isPasswordAuthenticationAllowed({
         isDemoUser: true,
-        membershipType: "CUSTOMER",
+        membershipRole: "CUSTOMER",
         demoMode: true,
       }),
     ).toBe(true);
     expect(
       isPasswordAuthenticationAllowed({
         isDemoUser: true,
-        membershipType: "CUSTOMER",
+        membershipRole: "CUSTOMER",
         demoMode: false,
       }),
     ).toBe(false);
     expect(
       isPasswordAuthenticationAllowed({
         isDemoUser: false,
-        membershipType: "CUSTOMER",
+        membershipRole: "CUSTOMER",
         demoMode: true,
       }),
     ).toBe(false);
     expect(
       isPasswordAuthenticationAllowed({
         isDemoUser: true,
-        membershipType: "STAFF",
+        membershipRole: "STAFF",
         demoMode: false,
       }),
     ).toBe(false);

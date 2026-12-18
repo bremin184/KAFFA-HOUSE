@@ -3,6 +3,10 @@ import { getPrismaClient } from "@/shared/database/prisma";
 import type { AuthenticatedSession } from "@/modules/identity/session";
 import type { TenantContext } from "@/modules/tenancy/tenant-context";
 import {
+  hasPermission,
+  type PermissionId,
+} from "@/modules/identity/permissions";
+import {
   CustomerAccessDeniedError,
   currentMarketingPreferences,
   recordMarketingPreferences,
@@ -16,10 +20,14 @@ export {
   type MarketingChannel,
 } from "./consent-store";
 
-function assertCustomer(session: AuthenticatedSession, tenant: TenantContext) {
+function assertCustomer(
+  session: AuthenticatedSession,
+  tenant: TenantContext,
+  permission: PermissionId,
+) {
   if (
     session.tenantId !== tenant.tenantId ||
-    session.membershipType !== "CUSTOMER"
+    !hasPermission(session.role, permission)
   ) {
     throw new CustomerAccessDeniedError();
   }
@@ -29,7 +37,7 @@ export async function getCustomerAccount(
   session: AuthenticatedSession,
   tenant: TenantContext,
 ) {
-  assertCustomer(session, tenant);
+  assertCustomer(session, tenant, "customer.account.read_self");
   const prisma = getPrismaClient();
   const [membership, profile, events] = await Promise.all([
     prisma.tenantMembership.findFirst({
@@ -37,7 +45,7 @@ export async function getCustomerAccount(
         tenantId: tenant.tenantId,
         userId: session.userId,
         active: true,
-        type: "CUSTOMER",
+        role: "CUSTOMER",
       },
       select: { active: true, createdAt: true },
     }),
@@ -87,13 +95,13 @@ export async function updateCustomerProfile(
   tenant: TenantContext,
   displayName: string | null,
 ) {
-  assertCustomer(session, tenant);
+  assertCustomer(session, tenant, "customer.profile.update_self");
   const prisma = getPrismaClient();
   const membership = await prisma.tenantMembership.findFirst({
     where: {
       tenantId: tenant.tenantId,
       userId: session.userId,
-      type: "CUSTOMER",
+      role: "CUSTOMER",
       active: true,
     },
     select: { userId: true },
@@ -115,7 +123,7 @@ export async function updateMarketingPreferences(
   tenant: TenantContext,
   preferences: Partial<Record<MarketingChannel, boolean>>,
 ) {
-  assertCustomer(session, tenant);
+  assertCustomer(session, tenant, "customer.consent.update_self");
   const prisma = getPrismaClient();
   return prisma.$transaction((transaction) =>
     recordMarketingPreferences(

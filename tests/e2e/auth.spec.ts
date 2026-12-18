@@ -65,7 +65,7 @@ async function createIdentity(input: {
         },
       },
       memberships: {
-        create: { tenantId: input.tenantId, type: input.type },
+        create: { tenantId: input.tenantId, role: input.type },
       },
     },
     select: { id: true },

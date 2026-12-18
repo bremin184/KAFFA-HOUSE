@@ -9,6 +9,10 @@ import {
   responseForUnexpectedError,
 } from "@/modules/identity/auth-http";
 import { hasTrustedOrigin } from "@/modules/identity/csrf";
+import {
+  hasPermission,
+  type PermissionId,
+} from "@/modules/identity/permissions";
 import { consumeRateLimits } from "@/modules/identity/rate-limit";
 import { CustomerAccessDeniedError } from "./account";
 import type { AuthenticatedSession } from "@/modules/identity/session";
@@ -33,6 +37,7 @@ export const settingsBody = z
 export async function withCustomer(
   request: NextRequest,
   mutation: boolean,
+  permission: PermissionId,
   work: (
     session: AuthenticatedSession,
     tenant: TenantContext,
@@ -46,7 +51,7 @@ export async function withCustomer(
     const session = await requestSession(request, tenantResult.context);
     if (!session)
       return apiError(401, "UNAUTHENTICATED", "Authentication required");
-    if (session.membershipType !== "CUSTOMER")
+    if (!hasPermission(session.role, permission))
       return apiError(403, "FORBIDDEN", "Customer access required");
     if (mutation && !hasValidCsrfToken(request, session))
       return apiError(403, "FORBIDDEN", "CSRF validation failed");

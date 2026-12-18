@@ -142,7 +142,7 @@ export async function authenticatePassword(input: {
           isDemo: true,
           memberships: {
             where: { tenantId: input.tenantId, active: true },
-            select: { type: true },
+            select: { role: true },
           },
         },
       },
@@ -152,7 +152,7 @@ export async function authenticatePassword(input: {
   const passwordMatches = await verifyPassword(hash, input.password);
   const membership = identity?.user.memberships[0];
   const membershipAllowed = isPasswordAuthenticationAllowed({
-    membershipType: membership?.type,
+    membershipRole: membership?.role,
     isDemoUser: identity?.user.isDemo === true,
     demoMode: getEnv().DEMO_MODE,
   });
@@ -393,7 +393,7 @@ export async function verifyCustomerOtp(input: {
             memberships: {
               where: {
                 tenantId: input.tenantId,
-                type: "CUSTOMER",
+                role: "CUSTOMER",
                 active: true,
               },
               select: { userId: true },

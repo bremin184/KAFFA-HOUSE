@@ -52,7 +52,7 @@ async function authenticateCustomer(request: APIRequestContext) {
           verifiedAt: new Date(),
         },
       },
-      memberships: { create: { tenantId: tenant.id, type: "CUSTOMER" } },
+      memberships: { create: { tenantId: tenant.id, role: "CUSTOMER" } },
     },
     select: { id: true },
   });
@@ -106,7 +106,7 @@ async function authenticateStaff(request: APIRequestContext) {
           passwordHash: await hashPassword(staffPassword),
         },
       },
-      memberships: { create: { tenantId: tenant.id, type: "STAFF" } },
+      memberships: { create: { tenantId: tenant.id, role: "STAFF" } },
     },
   });
   const login = await request.post("/api/auth/password/login", {
@@ -346,7 +346,7 @@ test("a tenant-A session cannot access an existing tenant-B customer", async ({
   const customerB = await database().user.create({
     data: {
       memberships: {
-        create: { tenantId: tenantB.id, type: "CUSTOMER" },
+        create: { tenantId: tenantB.id, role: "CUSTOMER" },
       },
     },
     select: { id: true },

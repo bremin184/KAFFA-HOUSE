@@ -4,6 +4,7 @@ import { getPrismaClient } from "@/shared/database/prisma";
 import type { TenantContext } from "@/modules/tenancy/tenant-context";
 import { getEnv } from "@/shared/config/env";
 import { authCookieConfiguration } from "./auth-policy";
+import type { MembershipRole } from "./permissions";
 
 export const SESSION_LIFETIME_MS = 12 * 60 * 60 * 1000;
 
@@ -19,7 +20,7 @@ export interface AuthenticatedSession {
   readonly id: string;
   readonly userId: string;
   readonly tenantId: string;
-  readonly membershipType: "CUSTOMER" | "STAFF";
+  readonly role: MembershipRole;
   readonly csrfTokenHash: string;
   readonly expiresAt: Date;
 }
@@ -43,7 +44,7 @@ export async function findAuthenticatedSession(
       tenantId: true,
       csrfTokenHash: true,
       expiresAt: true,
-      membership: { select: { type: true } },
+      membership: { select: { role: true } },
     },
   });
   return session
@@ -53,7 +54,7 @@ export async function findAuthenticatedSession(
         tenantId: session.tenantId,
         csrfTokenHash: session.csrfTokenHash,
         expiresAt: session.expiresAt,
-        membershipType: session.membership.type,
+        role: session.membership.role,
       }
     : null;
 }
