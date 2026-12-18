@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import {
+  expect,
+  request as playwrightRequest,
+  test,
+  type APIRequestContext,
+} from "@playwright/test";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { hashPassword } from "../../src/modules/identity/security";
 import { parseTestDatabaseUrl } from "../../src/shared/database/test-database-target";
@@ -130,8 +135,23 @@ test.afterAll(async () => {
 test("customer profile is HTTP-authenticated, tenant-scoped and rejects mass assignment", async ({
   request,
 }) => {
-  const customer = await authenticateCustomer(request);
-  const otherCustomer = await authenticateCustomer(request);
+  const customerContext = await playwrightRequest.newContext({
+    baseURL: "http://127.0.0.1:3100",
+  });
+  const otherCustomerContext = await playwrightRequest.newContext({
+    baseURL: "http://127.0.0.1:3100",
+  });
+  let customer: Awaited<ReturnType<typeof authenticateCustomer>>;
+  let otherCustomer: Awaited<ReturnType<typeof authenticateCustomer>>;
+  try {
+    customer = await authenticateCustomer(customerContext);
+    otherCustomer = await authenticateCustomer(otherCustomerContext);
+  } finally {
+    await Promise.all([
+      customerContext.dispose(),
+      otherCustomerContext.dispose(),
+    ]);
+  }
   await database().customerProfile.create({
     data: {
       tenantId: (

@@ -28,7 +28,7 @@ CREATE TABLE "customer_consent_events" (
     CONSTRAINT "customer_consent_events_policy_version_check" CHECK (length(btrim("policy_version")) BETWEEN 1 AND 64)
 );
 
-CREATE INDEX "customer_consent_events_tenant_id_user_id_purpose_channel_sequence_idx" ON "customer_consent_events"("tenant_id", "user_id", "purpose", "channel", "sequence");
+CREATE INDEX "customer_consent_events_tenant_id_user_id_purpose_channel_s_idx" ON "customer_consent_events"("tenant_id", "user_id", "purpose", "channel", "sequence");
 
 CREATE FUNCTION prevent_customer_consent_event_mutation() RETURNS trigger AS $$
 BEGIN
