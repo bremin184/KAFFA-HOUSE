@@ -179,8 +179,8 @@ describe("customer profile and consent persistence", () => {
       2,
     );
     const latest = events.at(-1)!;
-    expect(currentMarketingPreferences(events).marketing.EMAIL).toBe(
-      latest.granted,
-    );
+    expect(
+      currentMarketingPreferences([...events].reverse()).marketing.EMAIL,
+    ).toBe(latest.granted);
   });
 });
