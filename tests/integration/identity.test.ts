@@ -70,7 +70,7 @@ describe("identity and session persistence", () => {
         [userId],
       );
       await client.query(
-        "INSERT INTO tenant_memberships (tenant_id, user_id, type) VALUES ($1, $2, 'STAFF')",
+        "INSERT INTO tenant_memberships (tenant_id, user_id, role) VALUES ($1, $2, 'STAFF')",
         [tenantId, userId],
       );
       await client.query(
@@ -100,6 +100,67 @@ describe("identity and session persistence", () => {
       );
       expect(stored.rows[0]?.token_hash).toBe(tokenHash);
       expect(stored.rows[0]?.token_hash).not.toBe(sessionToken);
+    } finally {
+      await client.query("ROLLBACK");
+    }
+  });
+
+  it("enforces tenant-bound membership audit references and append-only history", async () => {
+    const actorUserId = randomUUID();
+    const targetUserId = randomUUID();
+    const eventId = randomUUID();
+    const tenantResult = await client.query<{ id: string }>(
+      "SELECT id FROM tenants WHERE slug = $1",
+      ["kaffa-house"],
+    );
+    const tenantId = tenantResult.rows[0]?.id;
+    if (!tenantId) throw new Error("The isolated test database is not seeded");
+
+    await client.query("BEGIN");
+    try {
+      await client.query(
+        "INSERT INTO users (id, updated_at) VALUES ($1, now()), ($2, now())",
+        [actorUserId, targetUserId],
+      );
+      await client.query(
+        "INSERT INTO tenant_memberships (tenant_id, user_id, role) VALUES ($1, $2, 'OWNER'), ($1, $3, 'MANAGER')",
+        [tenantId, actorUserId, targetUserId],
+      );
+      await client.query(
+        `INSERT INTO membership_audit_events
+          (id, tenant_id, actor_user_id, target_user_id, event_type, previous_role, new_role, previous_active, new_active, correlation_id)
+         VALUES ($1, $2, $3, $4, 'MEMBERSHIP_DEACTIVATED', 'MANAGER', 'MANAGER', true, false, $5)`,
+        [eventId, tenantId, actorUserId, targetUserId, randomUUID()],
+      );
+
+      await client.query("SAVEPOINT audit_update");
+      await expect(
+        client.query(
+          "UPDATE membership_audit_events SET new_active = true WHERE id = $1",
+          [eventId],
+        ),
+      ).rejects.toMatchObject({ code: "23514" });
+      await client.query("ROLLBACK TO SAVEPOINT audit_update");
+
+      await client.query("SAVEPOINT audit_delete");
+      await expect(
+        client.query("DELETE FROM membership_audit_events WHERE id = $1", [
+          eventId,
+        ]),
+      ).rejects.toMatchObject({ code: "23514" });
+      await client.query("ROLLBACK TO SAVEPOINT audit_delete");
+
+      await client.query("SAVEPOINT audit_truncate");
+      await expect(
+        client.query("TRUNCATE TABLE membership_audit_events"),
+      ).rejects.toMatchObject({ code: "23514" });
+      await client.query("ROLLBACK TO SAVEPOINT audit_truncate");
+
+      const retained = await client.query(
+        "SELECT event_type FROM membership_audit_events WHERE id = $1 AND tenant_id = $2",
+        [eventId, tenantId],
+      );
+      expect(retained.rows).toEqual([{ event_type: "MEMBERSHIP_DEACTIVATED" }]);
     } finally {
       await client.query("ROLLBACK");
     }
