@@ -10,6 +10,7 @@ export function GET(request: NextRequest) {
   return withCustomer(
     request,
     false,
+    "customer.account.read_self",
     async (session, tenant) =>
       (await getCustomerAccount(session, tenant)).profile,
   );
@@ -20,7 +21,11 @@ export async function PATCH(request: NextRequest) {
   const parsed = profileBody.safeParse(raw);
   if (!parsed.success)
     return apiError(400, "VALIDATION_ERROR", "Invalid profile update");
-  return withCustomer(request, true, (session, tenant) =>
-    updateCustomerProfile(session, tenant, parsed.data.displayName),
+  return withCustomer(
+    request,
+    true,
+    "customer.profile.update_self",
+    (session, tenant) =>
+      updateCustomerProfile(session, tenant, parsed.data.displayName),
   );
 }

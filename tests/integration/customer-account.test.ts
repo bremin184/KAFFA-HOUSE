@@ -42,7 +42,7 @@ describe("customer profile and consent persistence", () => {
         [userId],
       );
       await client.query(
-        "INSERT INTO tenant_memberships (tenant_id, user_id, type) VALUES ($1, $2, 'CUSTOMER')",
+        "INSERT INTO tenant_memberships (tenant_id, user_id, role) VALUES ($1, $2, 'CUSTOMER')",
         [tenantId, userId],
       );
       await client.query(
@@ -108,7 +108,7 @@ describe("customer profile and consent persistence", () => {
     const user = await prisma.user.create({
       data: {
         memberships: {
-          create: { tenantId: tenant.id, type: "CUSTOMER" },
+          create: { tenantId: tenant.id, role: "CUSTOMER" },
         },
       },
       select: { id: true },

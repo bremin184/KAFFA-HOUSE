@@ -17,7 +17,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json(
       {
         authenticated: true,
-        membershipType: session.membershipType,
+        membershipType: session.role,
         expiresAt: session.expiresAt.toISOString(),
       },
       { status: 200, headers: { "Cache-Control": "no-store" } },

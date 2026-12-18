@@ -33,12 +33,12 @@ export async function recordMarketingPreferences(
   preferences: Partial<Record<MarketingChannel, boolean>>,
 ) {
   const memberships = await transaction.$queryRaw<
-    Array<{ type: string; active: boolean }>
-  >`SELECT type::text AS type, active
+    Array<{ role: string; active: boolean }>
+  >`SELECT role::text AS role, active
     FROM tenant_memberships
     WHERE tenant_id = ${tenantId}::uuid AND user_id = ${userId}::uuid
     FOR SHARE`;
-  if (memberships[0]?.type !== "CUSTOMER" || memberships[0]?.active !== true) {
+  if (memberships[0]?.role !== "CUSTOMER" || memberships[0]?.active !== true) {
     throw new CustomerAccessDeniedError();
   }
 

@@ -1,12 +1,13 @@
 import type { AppEnv } from "@/shared/config/env";
+import type { MembershipRole } from "./permissions";
 
 export function isPasswordAuthenticationAllowed(input: {
   isDemoUser: boolean;
-  membershipType: "CUSTOMER" | "STAFF" | undefined;
+  membershipRole: MembershipRole | undefined;
   demoMode: boolean;
 }): boolean {
-  if (!input.membershipType) return false;
-  if (input.membershipType === "STAFF") {
+  if (!input.membershipRole) return false;
+  if (input.membershipRole !== "CUSTOMER") {
     return !input.isDemoUser || input.demoMode;
   }
   return input.isDemoUser && input.demoMode;

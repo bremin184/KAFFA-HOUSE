@@ -8,14 +8,15 @@ datasource db {
 }
 
 model Tenant {
-  id            String             @id @default(uuid()) @db.Uuid
+  id            String                 @id @default(uuid()) @db.Uuid
   name          String
-  slug          String             @unique
-  isDemo        Boolean            @default(false) @map("is_demo")
-  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  slug          String                 @unique
+  isDemo        Boolean                @default(false) @map("is_demo")
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
   domains       TenantDomain[]
   memberships   TenantMembership[]
+  auditEvents   MembershipAuditEvent[]
   otpChallenges OtpChallenge[]
 
   @@map("tenants")
@@ -39,11 +40,21 @@ enum IdentityKind {
   @@map("identity_kind")
 }
 
-enum MembershipType {
+enum MembershipRole {
   CUSTOMER
+  OWNER
+  MANAGER
   STAFF
 
-  @@map("membership_type")
+  @@map("membership_role")
+}
+
+enum MembershipAuditEventType {
+  MEMBERSHIP_ACTIVATED
+  MEMBERSHIP_DEACTIVATED
+  MEMBERSHIP_ROLE_CHANGED
+
+  @@map("membership_audit_event_type")
 }
 
 enum OtpPurpose {
@@ -95,7 +106,7 @@ model AuthIdentity {
 model TenantMembership {
   tenantId      String                 @map("tenant_id") @db.Uuid
   userId        String                 @map("user_id") @db.Uuid
-  type          MembershipType
+  role          MembershipRole
   active        Boolean                @default(true)
   createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
   tenant        Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
@@ -103,6 +114,8 @@ model TenantMembership {
   sessions      AuthSession[]
   profile       CustomerProfile?
   consentEvents CustomerConsentEvent[]
+  auditAsActor  MembershipAuditEvent[] @relation("MembershipAuditActor")
+  auditAsTarget MembershipAuditEvent[] @relation("MembershipAuditTarget")
 
   @@id([tenantId, userId])
   @@index([userId])
@@ -151,6 +164,27 @@ model AuthSession {
   @@index([tenantId, userId, expiresAt])
   @@index([expiresAt])
   @@map("auth_sessions")
+}
+
+model MembershipAuditEvent {
+  id             String                   @id @default(uuid()) @db.Uuid
+  tenantId       String                   @map("tenant_id") @db.Uuid
+  actorUserId    String                   @map("actor_user_id") @db.Uuid
+  targetUserId   String                   @map("target_user_id") @db.Uuid
+  eventType      MembershipAuditEventType @map("event_type")
+  previousRole   MembershipRole           @map("previous_role")
+  newRole        MembershipRole           @map("new_role")
+  previousActive Boolean                  @map("previous_active")
+  newActive      Boolean                  @map("new_active")
+  correlationId  String                   @map("correlation_id") @db.Uuid
+  occurredAt     DateTime                 @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  tenant         Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  actor          TenantMembership         @relation("MembershipAuditActor", fields: [tenantId, actorUserId], references: [tenantId, userId], onDelete: Restrict, onUpdate: Cascade)
+  target         TenantMembership         @relation("MembershipAuditTarget", fields: [tenantId, targetUserId], references: [tenantId, userId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([tenantId, targetUserId, occurredAt])
+  @@index([tenantId, actorUserId, occurredAt])
+  @@map("membership_audit_events")
 }
 
 model OtpChallenge {
