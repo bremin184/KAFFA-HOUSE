@@ -65,3 +65,7 @@ last_reviewed: 2026-12-14
 | TEST-053 | Direct protected route | Auth/tenant enforced |
 | TEST-054 | Asset rights audit | All published assets rights-recorded |
 | TEST-055 | Rollback | Procedure verified |
+| TEST-056 | Customer reads/updates own profile | Active customer session; only supported display name changes |
+| TEST-057 | Inactive membership accesses account | Denied; no account data returned |
+| TEST-058 | Customer consent grant then withdrawal | Both versioned events retained with server timestamps; preference is withdrawn |
+| TEST-059 | Consent event is mutated or deleted | Database rejects mutation/deletion |
