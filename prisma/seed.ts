@@ -2,13 +2,13 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { normalizeHostname } from "../src/modules/tenancy/tenant-domain";
-import { assertSafeSeedDatabaseUrl } from "../src/shared/database/seed-database-target";
+import {
+  getDemoStaffSeedConfig,
+  seedDemoStaffMemberships,
+} from "../src/shared/database/demo-staff-seed";
 
 async function main() {
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("The demo tenant seed is disabled in production");
-  }
-  const databaseUrl = assertSafeSeedDatabaseUrl(process.env.DATABASE_URL);
+  const seedConfig = getDemoStaffSeedConfig(process.env);
   const configuredHosts = (process.env.DEMO_HOSTS ?? "kaffa.localhost")
     .split(",")
     .map((hostname) => normalizeHostname(hostname));
@@ -18,14 +18,16 @@ async function main() {
   }
 
   const prisma = new PrismaClient({
-    adapter: new PrismaPg({ connectionString: databaseUrl.toString() }),
+    adapter: new PrismaPg({
+      connectionString: seedConfig.databaseUrl.toString(),
+    }),
   });
   try {
     await prisma.$transaction(async (transaction) => {
       const tenant = await transaction.tenant.upsert({
         where: { slug: "kaffa-house" },
         create: { name: "Kaffa House", slug: "kaffa-house", isDemo: true },
-        update: { name: "Kaffa House", isDemo: true },
+        update: {},
         select: { id: true },
       });
 
@@ -45,6 +47,7 @@ async function main() {
           "A configured demo hostname is already assigned elsewhere",
         );
       }
+      await seedDemoStaffMemberships(transaction, tenant.id, seedConfig);
     });
   } finally {
     await prisma.$disconnect();
