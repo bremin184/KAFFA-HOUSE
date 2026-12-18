@@ -11,7 +11,7 @@ last_reviewed: 2026-12-18
 
 ## Status and scope
 
-This is the proposed TASK-016 contract for owner-issued Manager and Staff invitations. The seven-day expiry, Owner-only invitation authority and Manager restrictions in DEC-014..016 are approved. Other lifecycle and account-bootstrap rules below remain proposals pending the specific gates described below. This document does not authorize application code, migrations, email delivery or real customer PII.
+This is the TASK-016 contract for Owner-issued Manager and Staff invitations. The seven-day expiry, Owner-only invitation authority and Manager restrictions in DEC-014..016 are approved. The independently ready existing-identity lifecycle is being implemented on `feat/TASK-016-staff-invitations`; gates below continue to limit new-user enrollment, production delivery/operations, Owner provisioning and retention behavior. This does not authorize real customer PII or any behavior outside the approved slice.
 
 Invitations grant one tenant membership to a global user. They do not create a tenant, resolve a tenant from request data, grant customer access, or permit a Manager to issue invitations. Only a verified hostname-resolved tenant context is authoritative.
 

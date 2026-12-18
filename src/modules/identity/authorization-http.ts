@@ -16,6 +16,14 @@ import {
   MembershipAuthorityChangedError,
   MembershipNotFoundError,
 } from "./membership-service";
+import {
+  StaffInvitationAuthorityChangedError,
+  StaffInvitationNotFoundError,
+  StaffInvitationPendingError,
+  StaffInvitationRateLimitedError,
+  StaffInvitationsDisabledError,
+} from "./invitation-service";
+import { StaffInvitationDeliveryUnavailableError } from "./invitation-delivery";
 
 export async function withPermission(
   request: NextRequest,
@@ -25,6 +33,7 @@ export async function withPermission(
     session: AuthenticatedSession,
     tenant: TenantContext,
   ) => Promise<unknown>,
+  successStatus = 200,
 ): Promise<NextResponse> {
   try {
     const tenantResult = await requestTenant();
@@ -61,7 +70,7 @@ export async function withPermission(
 
     const result = await work(session, tenantResult.context);
     return NextResponse.json(result, {
-      status: 200,
+      status: successStatus,
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
@@ -70,6 +79,36 @@ export async function withPermission(
     }
     if (error instanceof MembershipAuthorityChangedError) {
       return apiError(403, "FORBIDDEN", "Access denied");
+    }
+    if (error instanceof StaffInvitationPendingError) {
+      return apiError(
+        409,
+        "INVITATION_PENDING",
+        "An invitation cannot be created for this address",
+      );
+    }
+    if (error instanceof StaffInvitationNotFoundError) {
+      return apiError(404, "NOT_FOUND", "Staff invitation not found");
+    }
+    if (error instanceof StaffInvitationAuthorityChangedError) {
+      return apiError(403, "FORBIDDEN", "Access denied");
+    }
+    if (error instanceof StaffInvitationDeliveryUnavailableError) {
+      return apiError(
+        503,
+        "INVITATION_DELIVERY_UNAVAILABLE",
+        "Invitation delivery is unavailable",
+      );
+    }
+    if (error instanceof StaffInvitationsDisabledError) {
+      return apiError(
+        503,
+        "INVITATIONS_DISABLED",
+        "Staff invitations are unavailable",
+      );
+    }
+    if (error instanceof StaffInvitationRateLimitedError) {
+      return apiError(429, "RATE_LIMITED", "Too many requests");
     }
     return responseForUnexpectedError(error);
   }
