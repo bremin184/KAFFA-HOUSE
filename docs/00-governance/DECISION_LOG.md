@@ -34,7 +34,7 @@ TASK-000 EXE-001 is the authority for the following decisions. They close TASK-0
 
 ADR-011..018 and AMB-001..010 are approved by this register as applicable. DEC-014..016 record the TASK-016 owner decisions stated on 2026-12-18; they do not approve the remaining proposed invitation bootstrap, production email operations or data-retention policy in AMB-011..014. ADR-011 is shared DB with tenant rows and composite FKs; RLS evaluation is deferred. Hosting target and account completion remain H3 human prerequisites; approval of containerised hosting does not assert a deployed provider.
 
-DEC-015's exact positive Manager permissions and field-level customer boundaries are enumerated in SPEC-012, including visit verification, reward redemption and context-limited masked contact. The specification preserves its Owner-only prohibitions and deny-by-default rule.
+DEC-015's exact positive Manager permissions and field-level customer boundaries are enumerated in SPEC-012, including visit verification, reward redemption and context-limited masked contact. The Owner's separate record-specific unmasked email/phone permission is also explicit there. The specification preserves Owner-only prohibitions, denies exports and retains deny-by-default behavior.
 
 ## Earlier decision register
 

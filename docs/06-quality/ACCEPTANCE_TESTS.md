@@ -99,3 +99,5 @@ last_reviewed: 2026-12-14
 | TEST-085 | Manager invokes approved operational permissions | Dashboard, aggregate analytics, menu, loyalty-rule and campaign management, verified visit and reward redemption are allowed; every result remains tenant-scoped |
 | TEST-086 | Manager customer service contact boundary | Exact service interaction returns only minimally masked email/phone; no unmask route, bulk list, export, consent history or unrelated customer fields |
 | TEST-087 | Staff customer contact boundary | Service-only lookup supports the specified interaction without returning email, phone, address or consent history |
+| TEST-088 | Owner reads a customer's contact details | Owner can read unmasked email/phone for one customer membership in the current tenant; no address, global identity ID, consent history or unrelated data is returned |
+| TEST-089 | Customer contact access scope | Owner cannot bulk export contacts or read contacts linked only to another tenant; Manager remains masked and Staff remains denied |
