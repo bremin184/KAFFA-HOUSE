@@ -78,3 +78,26 @@ last_reviewed: 2026-12-14
 | TEST-064 | Staff session requests customer API | Denied without customer data |
 | TEST-065 | Membership deactivated/reactivated | Session denied while inactive; reactivation does not restore withdrawn consent |
 | TEST-066 | Consent disclosure metadata | Purpose and pending approval status are explicit |
+| TEST-067 | Owner/Manager/Staff permission matrix | Exact SPEC-012 allow-list applies: Manager includes dashboard/analytics, menu/rule/campaign management, limited profile/masked contact, visit verification and redemption; Owner-only actions are unavailable to other roles; Staff has service lookup/visit/redemption only; unlisted actions deny by default |
+| TEST-068 | Manager attempts manual loyalty adjustment, staff invitation/removal, membership activation/deactivation, role change, security setting, ownership transfer or export | Denied server-side; no state change or sensitive data returned |
+| TEST-069 | Manager or Staff customer service summary | Both receive only display name when present, opaque tenant membership reference and eligibility; Manager may receive minimum masked contact only for verified service disambiguation; Staff receives no contact; both receive no consent or auth data |
+| TEST-070 | Customer or Staff substitutes tenant/user/role/permission in request | Values are rejected/ignored; authorization uses verified host, session and database membership |
+| TEST-071 | Inactive membership accesses protected route | Denied generically and all existing tenant-bound sessions are revoked atomically |
+| TEST-072 | Owner changes role while sessions exist | Existing sessions are revoked in the same transaction; new role applies only after fresh authentication |
+| TEST-073 | Invitation token generated, persisted and logged | Token has at least 256 bits of random entropy; only digest persists; raw token/digest do not enter logs or API responses |
+| TEST-074 | Invitation accepted at expiry boundary | `now < expires_at` succeeds if otherwise valid; `now >= expires_at` is rejected generically |
+| TEST-075 | Owner resends an invitation | Prior token is immediately invalid; replacement has a fresh seven-day expiry and one-use token |
+| TEST-076 | Concurrent duplicate invitation creation | Database invariant allows at most one pending invitation per tenant/normalized email; no duplicate token is delivered |
+| TEST-077 | Invitee uses token on another tenant or with a different email | Generic invalid-invitation result; no membership or identity mutation |
+| TEST-078 | Two concurrent attempts accept one invitation | Exactly one succeeds and creates one membership plus one accepted audit event |
+| TEST-079 | Existing global user accepts invitation | Existing `User`/`AuthIdentity` are reused; no duplicate identity; another tenant's membership is unchanged |
+| TEST-080 | Existing active or inactive membership accepts invitation | No implicit role conversion or reactivation; no membership mutation; generic denial |
+| TEST-081 | Invitation email provider unavailable or times out | Sanitized retryable error; invitation enters `DELIVERY_FAILED` and is unusable; no console fallback, token leak or false delivery success |
+| TEST-082 | Invitation/membership lifecycle audit | Create/deliver/failure/resend/revoke/expire/accept/activate/deactivate/role-change append events atomically; UPDATE/DELETE are rejected |
+| TEST-083 | Demo staff seed safety and repeatability | Requires `DEMO_MODE=true`, non-production environment and approved local/test DB target; any failed guard aborts before writes; repeated seed is idempotent; no real data/default credentials; demo login remains denied when `DEMO_MODE=false` |
+| TEST-084 | Last active Owner is deactivated or demoted | Operation is rejected atomically; at least one active Owner remains |
+| TEST-085 | Manager invokes approved operational permissions | Dashboard, aggregate analytics, menu, loyalty-rule and campaign management, verified visit and reward redemption are allowed; every result remains tenant-scoped |
+| TEST-086 | Manager customer service contact boundary | Exact service interaction returns only minimally masked email/phone; no unmask route, bulk list, export, consent history or unrelated customer fields |
+| TEST-087 | Staff customer contact boundary | Service-only lookup supports the specified interaction without returning email, phone, address or consent history |
+| TEST-088 | Owner reads a customer's contact details | Owner can read unmasked email/phone for one customer membership in the current tenant; no address, global identity ID, consent history or unrelated data is returned |
+| TEST-089 | Customer contact access scope | Owner cannot bulk export contacts or read contacts linked only to another tenant; Manager remains masked and Staff remains denied |
