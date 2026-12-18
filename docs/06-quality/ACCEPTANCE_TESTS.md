@@ -8,6 +8,8 @@ last_reviewed: 2026-12-14
 ---
 
 # Acceptance Tests
+
+<!-- prettier-ignore -->
 | ID | Scenario | Expected result |
 |---|---|---|
 | TEST-001 | Tenant A reads B menu | No B data |
