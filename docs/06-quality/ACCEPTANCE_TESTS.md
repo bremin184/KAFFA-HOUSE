@@ -78,9 +78,9 @@ last_reviewed: 2026-12-14
 | TEST-064 | Staff session requests customer API | Denied without customer data |
 | TEST-065 | Membership deactivated/reactivated | Session denied while inactive; reactivation does not restore withdrawn consent |
 | TEST-066 | Consent disclosure metadata | Purpose and pending approval status are explicit |
-| TEST-067 | Owner/Manager/Staff permission matrix | Each role gets only SPEC-012 allow-listed permission IDs; unlisted actions deny by default |
-| TEST-068 | Manager attempts staff invitation, activation, removal, role change, security setting, ownership transfer or export | Denied server-side; no state change or sensitive data returned |
-| TEST-069 | Manager or Staff customer service summary | Only display name when present, opaque tenant membership reference and eligibility are returned; contact, consent and auth data are absent |
+| TEST-067 | Owner/Manager/Staff permission matrix | Exact SPEC-012 allow-list applies: Manager includes dashboard/analytics, menu/rule/campaign management, limited profile/masked contact, visit verification and redemption; Owner-only actions are unavailable to other roles; Staff has service lookup/visit/redemption only; unlisted actions deny by default |
+| TEST-068 | Manager attempts manual loyalty adjustment, staff invitation/removal, membership activation/deactivation, role change, security setting, ownership transfer or export | Denied server-side; no state change or sensitive data returned |
+| TEST-069 | Manager or Staff customer service summary | Both receive only display name when present, opaque tenant membership reference and eligibility; Manager may receive minimum masked contact only for verified service disambiguation; Staff receives no contact; both receive no consent or auth data |
 | TEST-070 | Customer or Staff substitutes tenant/user/role/permission in request | Values are rejected/ignored; authorization uses verified host, session and database membership |
 | TEST-071 | Inactive membership accesses protected route | Denied generically and all existing tenant-bound sessions are revoked atomically |
 | TEST-072 | Owner changes role while sessions exist | Existing sessions are revoked in the same transaction; new role applies only after fresh authentication |
@@ -96,3 +96,6 @@ last_reviewed: 2026-12-14
 | TEST-082 | Invitation/membership lifecycle audit | Create/deliver/failure/resend/revoke/expire/accept/activate/deactivate/role-change append events atomically; UPDATE/DELETE are rejected |
 | TEST-083 | Demo staff seed safety and repeatability | Requires `DEMO_MODE=true`, non-production environment and approved local/test DB target; any failed guard aborts before writes; repeated seed is idempotent; no real data/default credentials; demo login remains denied when `DEMO_MODE=false` |
 | TEST-084 | Last active Owner is deactivated or demoted | Operation is rejected atomically; at least one active Owner remains |
+| TEST-085 | Manager invokes approved operational permissions | Dashboard, aggregate analytics, menu, loyalty-rule and campaign management, verified visit and reward redemption are allowed; every result remains tenant-scoped |
+| TEST-086 | Manager customer service contact boundary | Exact service interaction returns only minimally masked email/phone; no unmask route, bulk list, export, consent history or unrelated customer fields |
+| TEST-087 | Staff customer contact boundary | Service-only lookup supports the specified interaction without returning email, phone, address or consent history |

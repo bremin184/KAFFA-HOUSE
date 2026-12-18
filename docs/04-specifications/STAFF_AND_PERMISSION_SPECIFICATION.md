@@ -11,7 +11,7 @@ last_reviewed: 2026-12-18
 
 ## Status and policy
 
-The Owner-approved TASK-016 decisions are recorded as DEC-014..016. The permission identifiers and role allow-list below define the restricted operational matrix approved by the owner. The broader authorization architecture remains proposed; account enrollment, audit retention and production invitation delivery remain gated by AMB-011..013. This specification does not authorize routes or code before TASK-016 implementation is separately Ready.
+The Owner-approved TASK-016 decisions are recorded as DEC-014..016. The permission identifiers and role allow-list below define the restricted operational matrix approved by the owner. The authorization contract remains proposed pending implementation review. Readiness is activity-specific: AMB-011 gates new-user enrollment only; AMB-012 gates retention/deletion/cleanup policy; AMB-013 gates production email delivery and invitation operations; AMB-014 gates production Owner provisioning, multiple-Owner policy and ownership transfer. These decisions do not block independent deny-by-default RBAC, Manager/Staff authorization, or membership/session enforcement. Owner-role assignment and ownership operations stay disabled until AMB-014 is resolved.
 
 Every request MUST authenticate a session and resolve tenant context from the trusted hostname. The server loads the current tenant membership and role for every authorization decision. A client-supplied role, tenant ID, actor ID or permission list MUST be rejected or ignored. Permission checks are server-side at each route/service boundary and deny by default. UI visibility is not authorization.
 
@@ -19,28 +19,32 @@ Every request MUST authenticate a session and resolve tenant context from the tr
 
 Permission IDs are stable identifiers. Only the explicitly allowed cells grant access; all omitted combinations are denied.
 
-| Permission ID                   |         Owner | Manager | Staff | Customer |
-| ------------------------------- | ------------: | ------: | ----: | -------: |
-| `business.dashboard.read`       |           Yes |     Yes |    No |       No |
-| `menu.read`                     |           Yes |     Yes |    No |       No |
-| `menu.manage`                   |           Yes |     Yes |    No |       No |
-| `analytics.aggregate.read`      |           Yes |     Yes |    No |       No |
-| `customer.service_summary.read` |           Yes |     Yes |   Yes |       No |
-| `visit.verify`                  |           Yes |      No |   Yes |       No |
-| `visit.spend.confirm`           |           Yes |      No |   Yes |       No |
-| `reward.redemption.create`      |           Yes |      No |   Yes |       No |
-| `staff.invitation.manage`       |           Yes |      No |    No |       No |
-| `membership.read`               |           Yes |      No |    No |       No |
-| `membership.activate`           |           Yes |      No |    No |       No |
-| `membership.deactivate`         |           Yes |      No |    No |       No |
-| `membership.role.assign`        |           Yes |      No |    No |       No |
-| `security.settings.manage`      |           Yes |      No |    No |       No |
-| `ownership.transfer`            | No (deferred) |      No |    No |       No |
-| `customer.account.read_self`    |            No |      No |    No |      Yes |
-| `customer.profile.update_self`  |            No |      No |    No |      Yes |
-| `customer.consent.update_self`  |            No |      No |    No |      Yes |
+| Permission ID                   |              Owner | Manager | Staff | Customer |
+| ------------------------------- | -----------------: | ------: | ----: | -------: |
+| `business.dashboard.read`       |                Yes |     Yes |    No |       No |
+| `menu.read`                     |                Yes |     Yes |    No |       No |
+| `menu.manage`                   |                Yes |     Yes |    No |       No |
+| `loyalty.rules.manage`          |                Yes |     Yes |    No |       No |
+| `campaigns.manage`              |                Yes |     Yes |    No |       No |
+| `analytics.aggregate.read`      |                Yes |     Yes |    No |       No |
+| `customer.service_summary.read` |                Yes |     Yes |   Yes |       No |
+| `customer.contact.masked.read`  |                Yes |     Yes |    No |       No |
+| `visit.verify`                  |                Yes |     Yes |   Yes |       No |
+| `visit.spend.confirm`           |                Yes |     Yes |   Yes |       No |
+| `reward.redemption.create`      |                Yes |     Yes |   Yes |       No |
+| `loyalty.adjustment.create`     |                Yes |      No |    No |       No |
+| `staff.invitation.manage`       |                Yes |      No |    No |       No |
+| `membership.read`               |                Yes |      No |    No |       No |
+| `membership.activate`           |                Yes |      No |    No |       No |
+| `membership.deactivate`         |                Yes |      No |    No |       No |
+| `membership.role.assign`        |                Yes |      No |    No |       No |
+| `security.settings.manage`      |                Yes |      No |    No |       No |
+| `ownership.transfer`            | Yes (AMB-014 gate) |      No |    No |       No |
+| `customer.account.read_self`    |                 No |      No |    No |      Yes |
+| `customer.profile.update_self`  |                 No |      No |    No |      Yes |
+| `customer.consent.update_self`  |                 No |      No |    No |      Yes |
 
-`menu.manage` and read-only aggregate analytics are Manager operations consistent with SPEC-012. Campaigns, loyalty-program configuration, rule edits, role-specific exceptions and customer record administration are not granted by this matrix; their future tasks require explicit permission mapping. Manager cannot invite, activate/deactivate/remove staff, assign/change roles, read unrestricted customer PII, export customer records, manage security settings or transfer ownership. Staff has only customer service summary and service-operation permissions shown above; no menu/programme configuration, analytics, invitation, membership administration or export.
+Managers may manage the menu, loyalty rules and campaigns, read aggregate analytics, perform visit verification and reward redemption, and use limited customer-service lookup with masked contact details. Owner-only actions are manual loyalty adjustments, staff invitations/removal, membership activation/deactivation, role changes, security settings and ownership transfer. Managers cannot access unmasked customer contacts, consent history, unrestricted customer PII or customer exports. Staff may use service-only customer lookup and perform visit verification and reward redemption; Staff has no contact or consent access and no configuration, analytics, membership administration or export permissions. Customers have only their own account/profile/consent operations. All permissions not listed as allowed are denied.
 
 `customer.service_summary.read` returns only the minimum information needed for an in-person service interaction. The field boundary is:
 
@@ -49,18 +53,19 @@ Permission IDs are stable identifiers. Only the explicitly allowed cells grant a
 | Tenant-local display name, if present                              | Visible only in the service summary       | Visible only in the service summary | Visible only in the service summary | Unmasked; never an unrestricted list                     |
 | Opaque tenant membership reference                                 | Visible only in the service summary       | Visible only in the service summary | Visible only in the service summary | Tenant-scoped; not a global user ID                      |
 | Active/inactive eligibility                                        | Visible                                   | Visible                             | Visible                             | No explanation or history exposed                        |
-| Email, phone, address or other contact data                        | Not granted by TASK-016                   | Denied                              | Denied                              | No read, edit, export or search response                 |
+| Email and phone contact data                                       | Masked, service-context only              | Masked, service-context only        | Denied                              | No unmasked display, edit, export or unrestricted search |
+| Address or other contact data                                      | Not granted by TASK-016                   | Denied                              | Denied                              | No read, edit, export or search response                 |
 | Marketing preferences and consent history                          | Not granted by TASK-016                   | Denied                              | Denied                              | No access; marketing disclosure remains pending approval |
 | Authentication identifiers, password hashes, recovery/session data | Denied                                    | Denied                              | Denied                              | Never returned to any business role                      |
 | Export of customer records                                         | Denied absent a later approved permission | Denied                              | Denied                              | No bulk export in TASK-016                               |
 
-No business role may edit customer profile/contact/consent fields under TASK-016. Staff/Manager lookup is limited to an exact service interaction initiated by a customer-presented QR or verified contact; unrestricted browsing/listing is denied. Until the owning QR/manual lookup task defines proof and rate limits, the permission may be enforced only inside that validated domain use case; do not expose a generic customer search route.
+No business role may edit customer profile/contact/consent fields under TASK-016. Staff/Manager lookup is limited to an exact service interaction initiated by a customer-presented QR or verified contact; unrestricted browsing/listing is denied. Manager masked contact display is limited to the minimum contact value needed to disambiguate that service interaction; mask all but the minimum identifying characters and do not provide a reveal/unmask path. Staff never receives contact values. Until the owning QR/manual lookup task defines proof and rate limits, lookup may be enforced only inside that validated domain use case; do not expose a generic customer search route. Manager loyalty-rule and campaign permissions authorize configuration operations only; they do not grant manual customer balance adjustments or access to unlisted campaign audience/customer data.
 
 Customers may read and update only their own TASK-015 account/profile/consent endpoints using the authenticated global user ID and trusted tenant membership. They cannot access staff records or another customer's account. Consent disclosure remains pending owner/privacy approval; consent permissions do not authorize messaging.
 
 ## Membership lifecycle
 
-Membership roles are `CUSTOMER`, `OWNER`, `MANAGER`, `STAFF`; a global user has at most one membership row per tenant under the existing `(tenant_id,user_id)` primary key. TASK-016 proposes replacing `TenantMembership.type` with `role`; it is a logical proposal until a later migration task. Role changes and activation state may be written only by an active Owner. The `OWNER` role is not assignable through staff invitation or the ordinary role-change endpoint; initial Owner assignment is trusted provisioning only until AMB-014 is decided. Ownership transfer is excluded and denied for every role pending a separate approved task/decision. At least one active Owner MUST remain; the last active Owner cannot be deactivated or demoted. There is no separate `SUSPENDED` status in this contract: suspension is represented by `active=false`, has the same immediate denial/session-revocation effect as deactivation, and ends only through an explicit Owner activation. There is no automatic expiry/reactivation.
+Membership roles are `CUSTOMER`, `OWNER`, `MANAGER`, `STAFF`; a global user has at most one membership row per tenant under the existing `(tenant_id,user_id)` primary key. TASK-016 proposes replacing `TenantMembership.type` with `role`; it is a logical proposal until a later migration task. Role changes and activation state may be written only by an active Owner. The `OWNER` role is not assignable through staff invitation or the ordinary role-change endpoint. Production Owner provisioning and whether multiple Owners are allowed require AMB-014; ordinary Manager/Staff authorization and membership lifecycle do not depend on that policy. The `ownership.transfer` permission is Owner-only but disabled until AMB-014 and a separately approved flow resolve whether transfer is supported and how it works. Until the multiple-Owner policy is decided, protect at least one active Owner and do not introduce any operation that creates or removes Owner memberships. There is no separate `SUSPENDED` status in this contract: suspension is represented by `active=false`, has the same immediate denial/session-revocation effect as deactivation, and ends only through an explicit Owner activation. There is no automatic expiry/reactivation.
 
 Deactivation sets membership inactive and revokes every unrevoked tenant-bound session for that membership in the same transaction. Role changes also revoke those sessions in the same transaction so no session continues with stale privileges; the user must authenticate again and authorization reads the new role. Reactivation does not restore old sessions; it permits a fresh login. Existing customer consent history is not changed by role changes or reactivation. Any conversion between CUSTOMER and business roles needs explicit owner authorization and must not occur by invitation acceptance.
 

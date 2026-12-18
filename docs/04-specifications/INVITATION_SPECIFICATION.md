@@ -11,7 +11,7 @@ last_reviewed: 2026-12-18
 
 ## Status and scope
 
-This is the proposed TASK-016 contract for owner-issued Manager and Staff invitations. The seven-day expiry, Owner-only invitation authority and Manager restrictions in DEC-014..016 are approved. Other lifecycle and account-bootstrap rules below remain proposals until the owner closes AMB-011..014. This document does not authorize application code, migrations, email delivery or real customer PII.
+This is the proposed TASK-016 contract for owner-issued Manager and Staff invitations. The seven-day expiry, Owner-only invitation authority and Manager restrictions in DEC-014..016 are approved. Other lifecycle and account-bootstrap rules below remain proposals pending the specific gates described below. This document does not authorize application code, migrations, email delivery or real customer PII.
 
 Invitations grant one tenant membership to a global user. They do not create a tenant, resolve a tenant from request data, grant customer access, or permit a Manager to issue invitations. Only a verified hostname-resolved tenant context is authoritative.
 
@@ -26,7 +26,7 @@ Invitations grant one tenant membership to a global user. They do not create a t
 | INV-005 | Acceptance MUST validate the token digest, DELIVERED state, expiry, trusted tenant context, and exact normalized email identity in one transaction. A token is single-use. Tenant ID, role, inviter and target email are never accepted from the acceptance request body as authoritative values.                                                                                                                |
 | INV-006 | Invitation operations MUST avoid revealing whether a normalized email already has a global identity or a membership in another tenant. Unknown, expired, revoked, consumed, wrong-tenant and mismatched-email tokens receive the same generic invalid-invitation response.                                                                                                                                       |
 | INV-007 | Concurrent accept attempts MUST serialize on the invitation row; exactly one transaction may consume a pending invitation and create the membership. Losing attempts make no membership or audit mutation.                                                                                                                                                                                                       |
-| INV-008 | No more than one unexpired active invitation (PENDING_DELIVERY or DELIVERED) may exist per tenant and normalized email. A uniqueness constraint MUST enforce the invariant under concurrent create/resend.                                                                                                                                                                                                         |
+| INV-008 | No more than one unexpired active invitation (PENDING_DELIVERY or DELIVERED) may exist per tenant and normalized email. A uniqueness constraint MUST enforce the invariant under concurrent create/resend.                                                                                                                                                                                                       |
 | INV-009 | Revocation applies only to a PENDING_DELIVERY or DELIVERED invitation and is Owner-only. A revoked token can never be accepted. Repeated revoke is idempotent and does not append duplicate lifecycle events.                                                                                                                                                                                                    |
 | INV-010 | Resend invalidates the prior token before issuing a fresh token with a fresh seven-day expiry. The new token is single-use; old links remain invalid even if email delivery is delayed.                                                                                                                                                                                                                          |
 | INV-011 | A failed or unavailable production email provider MUST fail closed: no usable pending invitation may be reported as successfully delivered. The response is sanitized; internal provider detail and token are never returned or logged.                                                                                                                                                                          |
@@ -54,7 +54,7 @@ The invitee opens the delivered link on the invitation tenant host. If a global 
 
 Acceptance creates an active membership with the invitation's bound role. A global user with a membership already present in this tenant cannot use an invitation to elevate, change role or reactivate that membership. The Owner must use the separate membership administration operation; acceptance returns the same generic invalid-invitation result for all such conflicts. A global user existing only in another tenant can accept without linking or changing that other tenant's membership.
 
-The pre-authenticated first-use account-creation path, password enrollment UX and its interaction with existing identity recovery are an owner approval gate (AMB-011). Until approved, implementation must not invent another registration or account-linking route.
+The pre-authenticated first-use account-creation path, password enrollment UX and its interaction with existing identity recovery are an owner approval gate (AMB-011). This gate affects only invitees without an existing global identity; it does not prevent authorization work or authenticated existing-user membership acceptance once delivery is approved. Until approved, implementation must not invent another registration or account-linking route.
 
 ### Expiry, revoke and retention
 
@@ -90,7 +90,16 @@ Each event records a UUID, tenant ID, event type, UTC occurrence time, actor use
 - AMB-012: approve invitation and security-audit retention periods, cleanup schedule, and any lawful basis/handling for invitee email. No real customer PII is authorized by this document.
 - AMB-013: approve production invitation delivery semantics and operations (provider, sender identity, timeout/retry policy and email copy). Until then, production invitations remain disabled; provider failures fail closed as above.
 
-See DEC-014..016 and AMB-011..013. Implementation is not Ready until these gates close and this document's `proposed` status is reviewed.
+### Readiness gates
+
+TASK-016 implementation work may proceed by independent slice; an unresolved gate blocks only its dependent behavior:
+
+- **AMB-011 — new-user enrollment:** blocks invitation acceptance that creates a new global identity and password enrollment. It does not block RBAC, Manager/Staff authorization, membership activation/deactivation/role changes for existing members, or existing-identity invite acceptance.
+- **AMB-012 — retention/deletion/cleanup:** blocks setting retention periods, deleting or anonymizing invitation/audit data, and production cleanup/sweeper behavior. It does not block append-only audit capture or timestamp-based expiry enforcement; no retention behavior may be assumed.
+- **AMB-013 — production delivery:** blocks enabling production invitation creation/resend/acceptance and selecting provider, sender, message, timeout/retry and monitoring behavior. It does not block provider-independent authorization or test-only injected delivery behavior. Production fail-closed behavior remains mandatory.
+- **AMB-014 — Owner lifecycle:** blocks production Owner provisioning, Owner membership creation/removal, decisions about allowing multiple Owners, and ownership transfer. It does not block independent RBAC, Manager/Staff authorization, or membership lifecycle controlled by the currently authorized active Owner. Ownership transfer remains disabled until separately designed and approved.
+
+The seven-day expiry (DEC-014), restricted Manager permissions (DEC-015) and Owner-only staff invitations (DEC-016) remain approved and are not reopened by these gates. See also AMB-011..014, SPEC-012 and TASK-016 backlog. The proposal's status must still receive normal review before any implementation slice is marked Ready.
 
 ## Threat and abuse cases
 
