@@ -2,12 +2,19 @@ import "server-only";
 import { getPrismaClient } from "@/shared/database/prisma";
 import type { AuthenticatedSession } from "@/modules/identity/session";
 import type { TenantContext } from "@/modules/tenancy/tenant-context";
-
-export const MARKETING_POLICY_VERSION = "marketing-v1";
-export const MARKETING_CHANNELS = ["EMAIL", "SMS", "WHATSAPP"] as const;
-export type MarketingChannel = (typeof MARKETING_CHANNELS)[number];
-
-export class CustomerAccessDeniedError extends Error {}
+import {
+  CustomerAccessDeniedError,
+  currentMarketingPreferences,
+  recordMarketingPreferences,
+  type MarketingChannel,
+} from "./consent-store";
+export {
+  CustomerAccessDeniedError,
+  MARKETING_CHANNELS,
+  MARKETING_DISCLOSURE_STATUS,
+  MARKETING_POLICY_VERSION,
+  type MarketingChannel,
+} from "./consent-store";
 
 function assertCustomer(session: AuthenticatedSession, tenant: TenantContext) {
   if (
@@ -48,6 +55,7 @@ export async function getCustomerAccount(
       },
       orderBy: { sequence: "desc" },
       select: {
+        purpose: true,
         channel: true,
         granted: true,
         policyVersion: true,
@@ -63,32 +71,15 @@ export async function getCustomerAccount(
       joinedAt: membership.createdAt.toISOString(),
     },
     profile: { displayName: profile?.displayName ?? null },
-    settings: currentPreferences(events),
+    settings: currentMarketingPreferences(events),
     consentHistory: events.map((event) => ({
+      purpose: event.purpose,
       channel: event.channel,
       granted: event.granted,
       policyVersion: event.policyVersion,
       recordedAt: event.recordedAt.toISOString(),
     })),
   };
-}
-
-function currentPreferences(
-  events: readonly { channel: string; granted: boolean }[],
-) {
-  const preferences: Record<MarketingChannel, boolean> = {
-    EMAIL: false,
-    SMS: false,
-    WHATSAPP: false,
-  };
-  const seen = new Set<string>();
-  for (const event of events) {
-    if (!seen.has(event.channel) && event.channel in preferences) {
-      preferences[event.channel as MarketingChannel] = event.granted;
-      seen.add(event.channel);
-    }
-  }
-  return { marketing: preferences };
 }
 
 export async function updateCustomerProfile(
@@ -126,42 +117,12 @@ export async function updateMarketingPreferences(
 ) {
   assertCustomer(session, tenant);
   const prisma = getPrismaClient();
-  const membership = await prisma.tenantMembership.findFirst({
-    where: {
-      tenantId: tenant.tenantId,
-      userId: session.userId,
-      type: "CUSTOMER",
-      active: true,
-    },
-    select: { userId: true },
-  });
-  if (!membership) throw new CustomerAccessDeniedError();
-  const latest = await prisma.customerConsentEvent.findMany({
-    where: {
-      tenantId: tenant.tenantId,
-      userId: session.userId,
-      purpose: "MARKETING_COMMUNICATIONS",
-    },
-    orderBy: { sequence: "desc" },
-    select: { channel: true, granted: true },
-  });
-  const current = currentPreferences(latest).marketing;
-  const events = MARKETING_CHANNELS.flatMap((channel) =>
-    preferences[channel] !== undefined &&
-    preferences[channel] !== current[channel]
-      ? [
-          {
-            tenantId: tenant.tenantId,
-            userId: session.userId,
-            purpose: "MARKETING_COMMUNICATIONS" as const,
-            channel,
-            granted: preferences[channel]!,
-            policyVersion: MARKETING_POLICY_VERSION,
-          },
-        ]
-      : [],
+  return prisma.$transaction((transaction) =>
+    recordMarketingPreferences(
+      transaction,
+      tenant.tenantId,
+      session.userId,
+      preferences,
+    ),
   );
-  if (events.length)
-    await prisma.customerConsentEvent.createMany({ data: events });
-  return { marketing: { ...current, ...preferences } };
 }

@@ -1,19 +1,30 @@
 import { randomUUID } from "node:crypto";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { PrismaClient } from "../../src/generated/prisma/client";
+import {
+  currentMarketingPreferences,
+  recordMarketingPreferences,
+} from "../../src/modules/customers/consent-store";
 import { parseTestDatabaseUrl } from "../../src/shared/database/test-database-target";
 
 let client: Client;
+let prisma: PrismaClient;
 
 describe("customer profile and consent persistence", () => {
   beforeAll(async () => {
     const databaseUrl = parseTestDatabaseUrl(process.env.DATABASE_URL);
     client = new Client({ connectionString: databaseUrl.toString() });
     await client.connect();
+    prisma = new PrismaClient({
+      adapter: new PrismaPg({ connectionString: databaseUrl.toString() }),
+    });
   });
 
   afterAll(async () => {
     if (client) await client.end();
+    if (prisma) await prisma.$disconnect();
   });
 
   it("keeps profile and consent tenant-bound and preserves grant/withdrawal history", async () => {
@@ -86,5 +97,90 @@ describe("customer profile and consent persistence", () => {
     } finally {
       await client.query("ROLLBACK");
     }
+  });
+
+  it("serializes concurrent preference updates and rolls back failed event batches", async () => {
+    const tenant = await prisma.tenant.findUnique({
+      where: { slug: "kaffa-house" },
+      select: { id: true },
+    });
+    if (!tenant) throw new Error("The isolated test database is not seeded");
+    const user = await prisma.user.create({
+      data: {
+        memberships: {
+          create: { tenantId: tenant.id, type: "CUSTOMER" },
+        },
+      },
+      select: { id: true },
+    });
+
+    await client.query(`
+      CREATE FUNCTION fail_customer_consent_sms_test() RETURNS trigger AS $$
+      BEGIN
+        IF NEW.channel = 'SMS' THEN
+          RAISE EXCEPTION 'forced integration failure' USING ERRCODE = 'check_violation';
+        END IF;
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql
+    `);
+    await client.query(`
+      CREATE TRIGGER fail_customer_consent_sms_test
+      BEFORE INSERT ON customer_consent_events
+      FOR EACH ROW EXECUTE FUNCTION fail_customer_consent_sms_test()
+    `);
+    try {
+      await expect(
+        prisma.$transaction((transaction) =>
+          recordMarketingPreferences(transaction, tenant.id, user.id, {
+            EMAIL: true,
+            SMS: true,
+          }),
+        ),
+      ).rejects.toThrow();
+    } finally {
+      await client.query(
+        "DROP TRIGGER IF EXISTS fail_customer_consent_sms_test ON customer_consent_events",
+      );
+      await client.query(
+        "DROP FUNCTION IF EXISTS fail_customer_consent_sms_test()",
+      );
+    }
+
+    expect(
+      await prisma.customerConsentEvent.count({
+        where: { tenantId: tenant.id, userId: user.id },
+      }),
+    ).toBe(0);
+
+    await Promise.all([
+      prisma.$transaction((transaction) =>
+        recordMarketingPreferences(transaction, tenant.id, user.id, {
+          EMAIL: true,
+        }),
+      ),
+      prisma.$transaction((transaction) =>
+        recordMarketingPreferences(transaction, tenant.id, user.id, {
+          EMAIL: false,
+        }),
+      ),
+    ]);
+
+    const events = await prisma.customerConsentEvent.findMany({
+      where: { tenantId: tenant.id, userId: user.id },
+      orderBy: { sequence: "asc" },
+      select: { sequence: true, channel: true, granted: true },
+    });
+    expect(events).toHaveLength(2);
+    expect(events.every((event) => event.channel === "EMAIL")).toBe(true);
+    expect(events.map((event) => event.granted).sort()).toEqual([false, true]);
+    expect(events[0]!.sequence).toBeLessThan(events[1]!.sequence);
+    expect(new Set(events.map((event) => event.sequence.toString())).size).toBe(
+      2,
+    );
+    const latest = events.at(-1)!;
+    expect(currentMarketingPreferences(events).marketing.EMAIL).toBe(
+      latest.granted,
+    );
   });
 });

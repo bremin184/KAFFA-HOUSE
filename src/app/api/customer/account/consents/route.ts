@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import {
   getCustomerAccount,
+  MARKETING_DISCLOSURE_STATUS,
+  MARKETING_POLICY_VERSION,
   updateMarketingPreferences,
   type MarketingChannel,
 } from "@/modules/customers/account";
@@ -8,12 +10,12 @@ import { jsonBody, settingsBody, withCustomer } from "@/modules/customers/http";
 import { apiError } from "@/modules/identity/auth-http";
 
 export function GET(request: NextRequest) {
-  return withCustomer(
-    request,
-    false,
-    async (session, tenant) =>
-      (await getCustomerAccount(session, tenant)).consentHistory,
-  );
+  return withCustomer(request, false, async (session, tenant) => ({
+    purpose: "MARKETING_COMMUNICATIONS" as const,
+    disclosureVersion: MARKETING_POLICY_VERSION,
+    disclosureStatus: MARKETING_DISCLOSURE_STATUS,
+    history: (await getCustomerAccount(session, tenant)).consentHistory,
+  }));
 }
 
 export async function POST(request: NextRequest) {
@@ -28,7 +30,10 @@ export async function POST(request: NextRequest) {
     preferences.SMS = parsed.data.marketing.sms;
   if (parsed.data.marketing.whatsapp !== undefined)
     preferences.WHATSAPP = parsed.data.marketing.whatsapp;
-  return withCustomer(request, true, (session, tenant) =>
-    updateMarketingPreferences(session, tenant, preferences),
-  );
+  return withCustomer(request, true, async (session, tenant) => ({
+    purpose: "MARKETING_COMMUNICATIONS" as const,
+    disclosureVersion: MARKETING_POLICY_VERSION,
+    disclosureStatus: MARKETING_DISCLOSURE_STATUS,
+    ...(await updateMarketingPreferences(session, tenant, preferences)),
+  }));
 }
