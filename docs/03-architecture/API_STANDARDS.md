@@ -8,4 +8,7 @@ last_reviewed: 2026-12-14
 ---
 
 # API Standards
+
 Next.js route handlers/server actions are transport only. Validate with Zod; return explicit DTOs, never Prisma records. ISO UTC timestamps; integer money/currency. Error shape: `{ error: { code, message, fieldErrors, correlationId } }`. Status: 400 invalid, 401 unauthenticated, 403 forbidden, 404 absent/not visible, 409 conflict, 422 business rule, 429 rate limit, 500 safe internal. Bound pagination and allowlisted filters. Mutations require auth, tenant, validation and idempotency where effects can duplicate. Never accept client-authoritative tenant, points/stamps delta, staff identity or reward status.
+
+TASK-016 proposed routes additionally load the active membership role from the database for every protected operation and authorize by the stable permission IDs in SPEC-012. Unknown permissions deny. Tenant context comes only from the verified host; actor identity only from the session. Invitation failures use the generic invalid-token response and never expose token, global-account existence, or internal provider/database details. Invitation and membership writes append their audit event in the same transaction. See SPEC-017; these additional routes are not implemented and remain gated by AMB-011..014.

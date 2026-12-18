@@ -4,7 +4,7 @@ title: Authentication Specification
 version: 0.1.0
 status: implemented-foundation
 owner: project-owner
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-18
 ---
 
 # Authentication Specification
@@ -25,4 +25,4 @@ Phone numbers are normalized to E.164 (default region `KE`). OTP challenges have
 
 ## Explicitly deferred
 
-This foundation does not create users, identities, memberships, staff invitations or customer profiles. There is no customer registration, account linking, recovery, contact change, RBAC, platform administrator, deletion/anonymisation flow, or production OTP delivery until credentials and privacy prerequisites are approved. DEC-013 privacy review remains required before real customer PII is introduced. Future lifecycle work must follow the applicable task and approved privacy policy.
+The TASK-014 implementation does not create users, identities, memberships, staff invitations or customer profiles. TASK-016 specifies (but does not implement) owner-issued Manager/Staff invitations, permission checks and membership lifecycle. Its first-use invitation account path, production delivery and retention remain proposals gated by AMB-011..014 in SPEC-017. There is no general customer registration, account linking, recovery, contact change, platform administrator or deletion/anonymisation flow. DEC-013 privacy review remains required before real customer PII is introduced. Future lifecycle work must follow the applicable task and approved privacy policy.
