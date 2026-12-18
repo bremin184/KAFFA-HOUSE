@@ -8,6 +8,8 @@ last_reviewed: 2026-12-14
 ---
 
 # Acceptance Tests
+
+<!-- prettier-ignore -->
 | ID | Scenario | Expected result |
 |---|---|---|
 | TEST-001 | Tenant A reads B menu | No B data |
@@ -65,3 +67,14 @@ last_reviewed: 2026-12-14
 | TEST-053 | Direct protected route | Auth/tenant enforced |
 | TEST-054 | Asset rights audit | All published assets rights-recorded |
 | TEST-055 | Rollback | Procedure verified |
+| TEST-056 | Customer reads/updates own profile | Active customer session; only supported display name changes |
+| TEST-057 | Inactive membership accesses account | Denied; no account data returned |
+| TEST-058 | Customer consent grant then withdrawal | Both versioned events retained with server timestamps; preference is withdrawn |
+| TEST-059 | Consent event is mutated or deleted | Database rejects mutation/deletion |
+| TEST-060 | Competing consent grant and withdrawal | Both events commit in serialized sequence; final preference equals latest event |
+| TEST-061 | Consent batch transaction fails | No partial consent event remains |
+| TEST-062 | Customer substitutes another ID | Other customer's profile is neither read nor changed |
+| TEST-063 | Customer session changes tenant host | Other tenant's account request is denied generically |
+| TEST-064 | Staff session requests customer API | Denied without customer data |
+| TEST-065 | Membership deactivated/reactivated | Session denied while inactive; reactivation does not restore withdrawn consent |
+| TEST-066 | Consent disclosure metadata | Purpose and pending approval status are explicit |

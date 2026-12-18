@@ -52,6 +52,20 @@ enum OtpPurpose {
   @@map("otp_purpose")
 }
 
+enum ConsentPurpose {
+  MARKETING_COMMUNICATIONS
+
+  @@map("consent_purpose")
+}
+
+enum ConsentChannel {
+  EMAIL
+  SMS
+  WHATSAPP
+
+  @@map("consent_channel")
+}
+
 model User {
   id          String             @id @default(uuid()) @db.Uuid
   isDemo      Boolean            @default(false) @map("is_demo")
@@ -79,18 +93,48 @@ model AuthIdentity {
 }
 
 model TenantMembership {
-  tenantId  String         @map("tenant_id") @db.Uuid
-  userId    String         @map("user_id") @db.Uuid
-  type      MembershipType
-  active    Boolean        @default(true)
-  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  sessions  AuthSession[]
+  tenantId      String                 @map("tenant_id") @db.Uuid
+  userId        String                 @map("user_id") @db.Uuid
+  type          MembershipType
+  active        Boolean                @default(true)
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  tenant        Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  sessions      AuthSession[]
+  profile       CustomerProfile?
+  consentEvents CustomerConsentEvent[]
 
   @@id([tenantId, userId])
   @@index([userId])
   @@map("tenant_memberships")
+}
+
+model CustomerProfile {
+  tenantId    String           @map("tenant_id") @db.Uuid
+  userId      String           @map("user_id") @db.Uuid
+  displayName String?          @map("display_name") @db.VarChar(80)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  membership  TenantMembership @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([tenantId, userId])
+  @@map("customer_profiles")
+}
+
+model CustomerConsentEvent {
+  sequence      BigInt           @unique @default(autoincrement())
+  id            String           @id @default(uuid()) @db.Uuid
+  tenantId      String           @map("tenant_id") @db.Uuid
+  userId        String           @map("user_id") @db.Uuid
+  purpose       ConsentPurpose
+  channel       ConsentChannel
+  granted       Boolean
+  policyVersion String           @map("policy_version") @db.VarChar(64)
+  recordedAt    DateTime         @default(now()) @map("recorded_at") @db.Timestamptz(3)
+  membership    TenantMembership @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([tenantId, userId, purpose, channel, sequence])
+  @@map("customer_consent_events")
 }
 
 model AuthSession {
